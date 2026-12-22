@@ -31,6 +31,8 @@ export class HUD {
       </div>
       <nav class="hud-actions" aria-label="HUD panels">
         <button type="button" class="ui-btn ui-btn-sm" data-action="missions">Missions</button>
+        <button type="button" class="ui-btn ui-btn-sm" data-action="map">Map</button>
+        <button type="button" class="ui-btn ui-btn-sm" data-action="achievements">Badges</button>
         <button type="button" class="ui-btn ui-btn-sm" data-action="skills">Skills</button>
         <button type="button" class="ui-btn ui-btn-sm" data-action="profile">Profile</button>
         <button type="button" class="ui-btn ui-btn-sm" data-action="pause">Pause</button>

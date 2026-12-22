@@ -55,7 +55,7 @@ export class ChallengeOverlay {
     this.titleEl.textContent = mission.title;
 
     if (mission.lesson) {
-      const bullets = (mission.lesson.bullets || []).map((b) => `<li>${escapeHtml(b)}</li>`).join('');
+      const bullets = (mission.lesson.bullets || []).map((b) => `<li>${formatInlineCode(b)}</li>`).join('');
       this.lessonEl.innerHTML = `<strong>Learn: ${escapeHtml(mission.lesson.title)}</strong><ul>${bullets}</ul>`;
       this.lessonEl.classList.remove('is-hidden');
     } else {
@@ -1071,4 +1071,8 @@ function escapeHtml(str) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function formatInlineCode(str) {
+  return escapeHtml(str).replace(/`([^`]+)`/g, '<code class="ch-inline-code">$1</code>');
 }

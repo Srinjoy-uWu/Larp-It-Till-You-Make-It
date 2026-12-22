@@ -579,7 +579,7 @@ export class Level1CampusScene extends Phaser.Scene {
     if (this.nearestInteractable) {
       this.promptText
         .setText(`[E] ${this.nearestInteractable.label}`)
-        .setPosition(this.nearestInteractable.x, this.nearestInteractable.y - 58)
+        .setPosition(this.nearestInteractable.x, this.nearestInteractable.y - 68)
         .setVisible(true);
 
       if (Phaser.Input.Keyboard.JustDown(this.wasd.interact)) {
