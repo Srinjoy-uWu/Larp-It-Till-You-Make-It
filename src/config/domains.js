@@ -32,8 +32,10 @@ export const DOMAINS = {
     description: 'Explore electronics, circuits, sensors, and Arduino fundamentals.',
     skills: {
       electronics: { id: 'electronics', name: 'Electronics', tier: 1 },
+      voltageCurrent: { id: 'voltageCurrent', name: 'Voltage & Current', tier: 1 },
       circuits: { id: 'circuits', name: 'Circuits', tier: 1 },
       sensors: { id: 'sensors', name: 'Sensors', tier: 1 },
+      actuators: { id: 'actuators', name: 'Actuators', tier: 1 },
       arduino: { id: 'arduino', name: 'Arduino', tier: 1 }
     }
   },
@@ -44,7 +46,10 @@ export const DOMAINS = {
     color: '#a78bfa',
     description: 'Learn networking, Linux basics, password hygiene, and encryption.',
     skills: {
+      computerFundamentals: { id: 'computerFundamentals', name: 'Computer Basics', tier: 1 },
       networking: { id: 'networking', name: 'Networking', tier: 1 },
+      ipAddresses: { id: 'ipAddresses', name: 'IP Addresses', tier: 1 },
+      ports: { id: 'ports', name: 'Ports', tier: 1 },
       linux: { id: 'linux', name: 'Linux', tier: 1 },
       passwordSecurity: { id: 'passwordSecurity', name: 'Password Security', tier: 1 },
       encryption: { id: 'encryption', name: 'Encryption', tier: 1 }
@@ -60,7 +65,8 @@ export const DOMAINS = {
       strength: { id: 'strength', name: 'Strength', tier: 1 },
       stamina: { id: 'stamina', name: 'Stamina', tier: 1 },
       mobility: { id: 'mobility', name: 'Mobility', tier: 1 },
-      consistency: { id: 'consistency', name: 'Consistency', tier: 1 }
+      consistency: { id: 'consistency', name: 'Consistency', tier: 1 },
+      workoutKnowledge: { id: 'workoutKnowledge', name: 'Workout Knowledge', tier: 1 }
     }
   },
   sports: {
@@ -72,7 +78,9 @@ export const DOMAINS = {
     skills: {
       running: { id: 'running', name: 'Running', tier: 1 },
       reflexes: { id: 'reflexes', name: 'Reflexes', tier: 1 },
-      coordination: { id: 'coordination', name: 'Coordination', tier: 1 }
+      coordination: { id: 'coordination', name: 'Coordination', tier: 1 },
+      football: { id: 'football', name: 'Football', tier: 1 },
+      basketball: { id: 'basketball', name: 'Basketball', tier: 1 }
     }
   }
 };

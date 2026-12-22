@@ -10,6 +10,8 @@ import {
   LEVEL0_MISSION_DEFS
 } from './campusData.js';
 import { ensurePixelTextures, createCharacterTexture } from './pixelTextures.js';
+import { Player } from '../../characters/Player.js';
+import { NPC } from '../../characters/NPC.js';
 
 /**
  * LEVEL 0 — SCENE 2: COLLEGE CAMPUS
@@ -115,33 +117,16 @@ export class CampusScene extends Phaser.Scene {
       });
     }
 
-    // 7. NPCs (stationary and patrolling)
+    // 7. NPCs (stationary and patrolling) via reusable NPC class
     this.npcs = [];
     for (const npcDef of CAMPUS_NPCS) {
       const texKey = createCharacterTexture(this, `char_${npcDef.id}`, npcDef.shirtColor, 0x1e293b);
-      const sprite = this.add.image(npcDef.x, npcDef.y, texKey).setScale(1.35).setDepth(npcDef.y);
-      const tag = this.add
-        .text(npcDef.x, npcDef.y - 30, npcDef.name, {
-          fontFamily: 'monospace',
-          fontSize: '12px',
-          color: '#f8fafc',
-          backgroundColor: 'rgba(10,15,28,0.75)',
-          padding: { x: 4, y: 2 }
-        })
-        .setOrigin(0.5)
-        .setDepth(npcDef.y + 1);
-
-      const npcObj = {
-        def: npcDef,
-        sprite,
-        tag,
-        dir: 1
-      };
+      const npcObj = new NPC(this, npcDef, texKey);
       this.npcs.push(npcObj);
       this.interactables.push({
         type: 'npc',
-        x: npcDef.x,
-        y: npcDef.y,
+        x: npcObj.x,
+        y: npcObj.y,
         radius: 62,
         prompt: `Press E to talk to ${npcDef.name}`,
         data: npcDef,
@@ -149,23 +134,18 @@ export class CampusScene extends Phaser.Scene {
       });
     }
 
-    // 8. Player
+    // 8. Player via reusable Player controller
     const spawn = this.returnPos || CAMPUS_WORLD.spawn;
-    this.player = this.physics.add.sprite(spawn.x, spawn.y, 'char_player').setScale(1.4);
-    this.player.body.setSize(18, 14).setOffset(3, 18);
-    this.player.setCollideWorldBounds(true);
+    this.playerController = new Player(this, {
+      x: spawn.x,
+      y: spawn.y,
+      textureBaseKey: 'char_player',
+      name: this.gameManager.player.getState().name || 'You',
+      scale: 1.4,
+      speed: 225
+    });
+    this.player = this.playerController.sprite;
     this.physics.add.collider(this.player, this.obstacles);
-
-    this.playerLabel = this.add
-      .text(spawn.x, spawn.y - 34, this.gameManager.player.getState().name || 'You', {
-        fontFamily: 'monospace',
-        fontSize: '12px',
-        color: '#f5a623',
-        backgroundColor: 'rgba(10,15,28,0.8)',
-        padding: { x: 4, y: 2 }
-      })
-      .setOrigin(0.5)
-      .setDepth(9999);
 
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
 
@@ -182,16 +162,7 @@ export class CampusScene extends Phaser.Scene {
       .setDepth(10000)
       .setVisible(false);
 
-    // 10. Controls
-    this.cursors = this.input.keyboard.createCursorKeys();
-    this.wasd = this.input.keyboard.addKeys({
-      up: Phaser.Input.Keyboard.KeyCodes.W,
-      down: Phaser.Input.Keyboard.KeyCodes.S,
-      left: Phaser.Input.Keyboard.KeyCodes.A,
-      right: Phaser.Input.Keyboard.KeyCodes.D,
-      interact: Phaser.Input.Keyboard.KeyCodes.E
-    });
-
+    // 10. Controls (E key for interaction)
     this.interactJustPressed = false;
     this.input.keyboard.on('keydown-E', () => {
       this.interactJustPressed = true;
@@ -403,29 +374,13 @@ export class CampusScene extends Phaser.Scene {
 
     // Pause player movement while paused or dialogue open
     if (this.gameManager.isPaused || this.gameManager.uiDialogueOpen) {
-      this.player.body.setVelocity(0, 0);
+      this.playerController.stop();
       this.interactJustPressed = false;
       return;
     }
 
-    // Player movement (WASD / Arrow Keys)
-    const speed = 225;
-    let vx = 0;
-    let vy = 0;
-
-    if (this.cursors.left.isDown || this.wasd.left.isDown) vx -= speed;
-    if (this.cursors.right.isDown || this.wasd.right.isDown) vx += speed;
-    if (this.cursors.up.isDown || this.wasd.up.isDown) vy -= speed;
-    if (this.cursors.down.isDown || this.wasd.down.isDown) vy += speed;
-
-    if (vx !== 0 && vy !== 0) {
-      vx *= 0.7071;
-      vy *= 0.7071;
-    }
-
-    this.player.body.setVelocity(vx, vy);
-    this.player.setDepth(this.player.y);
-    this.playerLabel.setPosition(this.player.x, this.player.y - 34);
+    // Player movement & walk-cycle animation
+    this.playerController.update(delta);
 
     // Emit player coordinates for MapPanel (~10Hz)
     if (time - this.lastEmitTime > 100) {
@@ -438,24 +393,11 @@ export class CampusScene extends Phaser.Scene {
 
     // Update patrolling NPCs
     for (const npc of this.npcs) {
-      const p = npc.def.patrol;
-      if (!p) continue;
-      if (p.axis === 'x') {
-        npc.sprite.x += p.speed * npc.dir * dt;
-        if (npc.sprite.x >= p.max) npc.dir = -1;
-        if (npc.sprite.x <= p.min) npc.dir = 1;
-      } else {
-        npc.sprite.y += p.speed * npc.dir * dt;
-        if (npc.sprite.y >= p.max) npc.dir = -1;
-        if (npc.sprite.y <= p.min) npc.dir = 1;
-      }
-      npc.sprite.setDepth(npc.sprite.y);
-      npc.tag.setPosition(npc.sprite.x, npc.sprite.y - 30).setDepth(npc.sprite.y + 1);
-
+      npc.update(dt, delta);
       const entry = this.interactables.find((i) => i.ref === npc);
       if (entry) {
-        entry.x = npc.sprite.x;
-        entry.y = npc.sprite.y;
+        entry.x = npc.x;
+        entry.y = npc.y;
       }
     }
 
@@ -497,13 +439,16 @@ export class CampusScene extends Phaser.Scene {
           type: 'success'
         });
       }
+      this.gameManager.audio.playDoor();
       this.sceneManager.goTo('level0-interior', {
         building: b,
         returnPos: { x: b.x, y: b.y + b.h / 2 + 44 }
       });
     } else if (target.type === 'npc') {
       const npc = target.data;
-      const line = npc.lines[Math.floor(Math.random() * npc.lines.length)];
+      const line = target.ref
+        ? target.ref.getNextDialogue(this.gameManager.player.getSnapshot())
+        : npc.lines[0];
       this.gameManager.events.emit('ui:dialogue', {
         speaker: `${npc.name} · ${npc.role}`,
         text: line

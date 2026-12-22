@@ -42,9 +42,19 @@ export function createDefaultPlayer() {
     projects: [],
     inventory: [],
 
+    unlockedLevels: [0, 1],
+    npcStates: {},
+    streaks: {
+      fitness: 0
+    },
+    competitionResults: {},
+    appearanceTier: 0,
+
     meta: {
       prologueCompleted: false,
       characterCreated: false,
+      collegeCompetitionCompleted: false,
+      lastSceneKey: null,
       createdAt: null,
       updatedAt: null
     }
