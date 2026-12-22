@@ -1,6 +1,7 @@
 import { EventBus } from './EventBus.js';
 import { InputManager } from './InputManager.js';
 import { AssetManager } from './AssetManager.js';
+import { AudioManager } from './AudioManager.js';
 import { SceneManager } from './SceneManager.js';
 import { SaveSystem } from '../systems/SaveSystem.js';
 import { PlayerSystem } from '../systems/PlayerSystem.js';
@@ -23,6 +24,7 @@ export class GameManager {
     this.events = new EventBus();
     this.input = new InputManager(this.events);
     this.assets = new AssetManager();
+    this.audio = new AudioManager(this.events);
     this.saveSystem = new SaveSystem();
 
     const loadedSave = this.saveSystem.load();

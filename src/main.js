@@ -75,10 +75,12 @@ function bootstrap() {
   // Wire scene-driven UI events
   gameManager.uiDialogueOpen = false;
   gameManager.events.on('ui:notify', ({ title, body, type, duration }) => {
+    gameManager.audio.playNotification();
     notifications.show(body, { title, type, duration });
   });
 
   gameManager.events.on('ui:dialogue', ({ speaker, text, choices }) => {
+    gameManager.audio.playDialogue();
     gameManager.uiDialogueOpen = true;
     dialogueBox.show({
       speaker,
