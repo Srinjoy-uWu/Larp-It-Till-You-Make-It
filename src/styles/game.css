@@ -78,7 +78,7 @@
   top: 76px;
   right: 12px;
   width: min(440px, calc(100vw - 24px));
-  max-height: calc(100vh - 96px);
+  max-height: calc(100vh - 140px);
   display: flex;
   flex-direction: column;
   background: var(--bg-panel);
@@ -86,6 +86,7 @@
   border-radius: 10px;
   backdrop-filter: blur(12px);
   overflow: hidden;
+  z-index: 40;
 }
 
 .ui-panel-header {
@@ -185,7 +186,7 @@
 .dialogue-box {
   position: absolute;
   left: 50%;
-  bottom: 20px;
+  bottom: 66px;
   transform: translateX(-50%);
   width: min(680px, calc(100vw - 24px));
   background: var(--bg-panel);
@@ -193,6 +194,7 @@
   border-radius: 10px;
   padding: 14px 18px;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+  z-index: 50;
 }
 
 .dialogue-speaker {
@@ -220,7 +222,7 @@
 .notification-stack {
   position: absolute;
   right: 14px;
-  bottom: 14px;
+  bottom: 66px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -304,20 +306,26 @@
   gap: 10px;
 }
 
-/* Temporary Foundation Harness Bar (removed when Prologue/Level 0 replace demo scenes) */
+/* Temporary Dev Switcher Bar (compact, sits below panels/dialogues/toasts) */
 .foundation-bar {
   position: absolute;
   left: 12px;
-  bottom: 12px;
+  bottom: 10px;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
-  padding: 10px 12px;
-  background: var(--bg-panel);
+  padding: 7px 10px;
+  background: rgba(13, 18, 36, 0.88);
   border: 1px solid var(--border-subtle);
-  border-radius: 10px;
-  backdrop-filter: blur(10px);
+  border-radius: 9px;
+  backdrop-filter: blur(8px);
+  z-index: 30;
+}
+
+.foundation-bar .ui-btn.is-active {
+  border-color: var(--accent-amber);
+  box-shadow: 0 0 0 1px var(--accent-amber);
 }
 
 .foundation-tag {

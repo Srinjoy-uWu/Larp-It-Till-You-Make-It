@@ -57,13 +57,16 @@ export class SkillSystem {
 
   recalculateOverallSkill() {
     const state = this.player.getState();
+    const maxTier = (state.currentLevel ?? 0) >= 2 ? Infinity : 1;
     let total = 0;
     let count = 0;
 
-    for (const domainId of Object.keys(DOMAINS)) {
+    for (const [domainId, domainDef] of Object.entries(DOMAINS)) {
       const domainSkills = state.skills[domainId];
       if (!domainSkills) continue;
-      for (const value of Object.values(domainSkills)) {
+      for (const [skillId, value] of Object.entries(domainSkills)) {
+        const tier = domainDef.skills[skillId]?.tier ?? 1;
+        if (tier > maxTier) continue;
         total += value;
         count += 1;
       }
@@ -71,6 +74,23 @@ export class SkillSystem {
 
     state.overallSkill = count > 0 ? Math.round(total / count) : 0;
     return state.overallSkill;
+  }
+
+  getTierAverage(tier = 1) {
+    const state = this.player.getState();
+    let total = 0;
+    let count = 0;
+    for (const [domainId, domainDef] of Object.entries(DOMAINS)) {
+      const domainSkills = state.skills[domainId];
+      if (!domainSkills) continue;
+      for (const [skillId, value] of Object.entries(domainSkills)) {
+        if ((domainDef.skills[skillId]?.tier ?? 1) === tier) {
+          total += value;
+          count += 1;
+        }
+      }
+    }
+    return count > 0 ? Math.round(total / count) : 0;
   }
 
   getDomainAverage(domainId) {
