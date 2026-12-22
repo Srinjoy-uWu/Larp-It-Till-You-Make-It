@@ -13,7 +13,7 @@ import { MissionsPanel } from './ui/MissionsPanel.js';
 import { DialogueBox } from './ui/DialogueBox.js';
 import { NotificationManager } from './ui/NotificationManager.js';
 import { PauseMenu } from './ui/PauseMenu.js';
-import { createFoundationThreeScene } from './scenes/prologue/FoundationThreeScene.js';
+import { createPrologueScene } from './scenes/prologue/PrologueController.js';
 import { CharacterCreationScene } from './scenes/level0/CharacterCreationScene.js';
 import { CampusScene } from './scenes/level0/CampusScene.js';
 import { BuildingInteriorScene } from './scenes/level0/BuildingInteriorScene.js';
@@ -105,11 +105,12 @@ function bootstrap() {
   });
 
   gameManager.events.on('scene:changed', ({ sceneKey }) => {
+    const inPrologue = sceneKey === 'prologue';
     const inCreate = sceneKey === 'level0-create';
     const inPlayableCampus = sceneKey === 'level0-campus' || sceneKey === 'level0-interior';
-    hud.setVisible(!inCreate);
+    hud.setVisible(!inPrologue && !inCreate);
     controlsHint.classList.toggle('is-hidden', !inPlayableCampus);
-    if (inCreate) {
+    if (inPrologue || inCreate) {
       closeAllPanels();
       dialogueBox.hide();
       gameManager.uiDialogueOpen = false;
@@ -125,10 +126,10 @@ function bootstrap() {
   });
 
   // Register scenes
-  gameManager.scenes.register('foundation-three', {
+  gameManager.scenes.register('prologue', {
     engine: GAME_CONFIG.engines.THREE,
     levelId: -1,
-    create: createFoundationThreeScene
+    create: createPrologueScene
   });
 
   gameManager.scenes.register('level0-create', {
@@ -149,13 +150,8 @@ function bootstrap() {
     sceneClass: BuildingInteriorScene
   });
 
-  // Start Level 0 directly (skip character creation if already saved)
-  const player = gameManager.player.getState();
-  if (player.meta.characterCreated && player.name && player.age >= GAME_CONFIG.minPlayerAge) {
-    gameManager.scenes.goTo('level0-campus', { showIntro: false }, { fade: false });
-  } else {
-    gameManager.scenes.goTo('level0-create', {}, { fade: false });
-  }
+  // Always launch into the 3D Prologue main menu (offers Continue if saved)
+  gameManager.scenes.goTo('prologue', {}, { fade: false });
 
   window.__GAME__ = gameManager;
 }
