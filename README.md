@@ -6,10 +6,20 @@ A browser-based satirical life-simulation RPG built with **JavaScript**, **Vite*
 
 ## Current Status
 
-- **Stage A — Foundation:** Complete (Vite, hybrid `SceneManager`, `GameManager`, shared player schema, progression systems, `SaveSystem`, reusable UI shell, docs).
-- **Stage B — Prologue (3D Bedroom):** Planned next.
-- **Stage C — Level 0 (Character Creation & Campus):** Planned.
-- **Stage E/F — Level 1 & Level 2:** Owned by Developer B.
+All core stages are playable end-to-end:
+
+- **Prologue — The First LARP** (Three.js 3D bedroom, scripted offline AI chat, glitch transition into Level 0)
+- **Level 0 — The Nobody** (Character creation with age >= 18 validation, unified pixel-art college campus)
+- **Level 1 — The Imposter** (5 clubs, enterable self-grind Lab rooms, multi-step interactive challenges, live mission waypoints, "Prove 'Em Wrong" redemption tasks, College Championship)
+- **Level 2 — National Level** (National Arena Hub with 5 multi-task competitions)
+- **Finale — Aura Farmer** (Crowning stage unlocked after winning 2+ National Level events)
+
+### Controls
+
+- **WASD / Arrow Keys:** Move
+- **E:** Interact / talk / enter & exit rooms and arenas
+- **ESC:** Close open overlay or toggle Pause Menu
+- **Mouse:** UI panels, missions, dialogue, and mini-games
 
 ## Quick Start
 

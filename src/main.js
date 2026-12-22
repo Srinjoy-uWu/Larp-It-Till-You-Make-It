@@ -166,7 +166,7 @@ function bootstrap() {
   const bar = document.createElement('div');
   bar.className = 'foundation-bar';
   bar.innerHTML = `
-    <span class="foundation-tag">QUICK NAV</span>
+    <span class="foundation-tag">JUDGE SKIP</span>
     <button type="button" class="ui-btn ui-btn-sm" data-cmd="prologue">Prologue (3D)</button>
     <button type="button" class="ui-btn ui-btn-sm" data-cmd="create">Character</button>
     <button type="button" class="ui-btn ui-btn-sm ui-btn-primary" data-cmd="campus">Campus</button>
