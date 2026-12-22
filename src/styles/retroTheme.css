@@ -275,6 +275,115 @@
   color: #2b1b16 !important;
 }
 
+/* Fix all unreadable light-on-parchment text across ChallengeOverlay & panels */
+.challenge-lesson strong,
+.challenge-lesson li,
+.challenge-lesson ul,
+.challenge-lesson p,
+.challenge-body,
+.challenge-body p,
+.challenge-body label,
+.challenge-body li,
+.challenge-body span,
+.challenge-card h3,
+.challenge-card h4,
+.ch-muted,
+.ch-row,
+.ch-label,
+.ch-slot-line,
+.ch-code,
+.ch-quiz,
+.ch-terminal-hint,
+.ui-panel-body,
+.ui-panel-body p,
+.ui-panel-body li,
+.profile-section h3,
+.profile-list-item strong,
+.profile-list-item span,
+.profile-chip,
+.dialogue-role,
+.dialogue-page,
+.notification-title {
+  color: #2b1b16 !important;
+}
+
+.challenge-lesson strong,
+.profile-section h3,
+.notification-title {
+  color: #6b2f1c !important;
+}
+
+.challenge-lesson code,
+.challenge-prompt code,
+.challenge-body code {
+  background: #2b1b16 !important;
+  color: #fef3c7 !important;
+  padding: 1px 6px !important;
+  border-radius: 4px !important;
+  font-family: var(--font-mono) !important;
+  font-size: 0.9em !important;
+}
+
+/* Keep dark-surface mini-game elements (terminal, code editor, dark preview) legible */
+.ch-terminal,
+.ch-terminal *,
+.ch-code-box,
+.ch-code-box *,
+.ch-preview-dark,
+.ch-preview-dark *,
+.ch-css-preview,
+.ch-css-preview * {
+  color: #e2e8f0 !important;
+}
+
+.challenge-body input,
+.challenge-body select,
+.challenge-body textarea {
+  background: #fff8e8 !important;
+  color: #2b1b16 !important;
+  border: 2px solid #3c261d !important;
+}
+
+.challenge-body .ui-btn,
+.challenge-card .ui-btn,
+.challenge-card button:not(.ui-btn-danger):not(.ui-btn-primary) {
+  color: #1f130f !important;
+}
+
+.ch-muted,
+.dialogue-role,
+.dialogue-page {
+  color: #5a4033 !important;
+}
+
+.profile-chip {
+  background: #e6d7b9 !important;
+  border: 2px solid #3c261d !important;
+}
+
+.profile-list-item {
+  background: #fff8e8 !important;
+  border: 2px solid #3c261d !important;
+}
+
+.challenge-feedback.is-success {
+  background: #dcfce7 !important;
+  color: #14532d !important;
+  border: 2px solid #166534 !important;
+}
+
+.challenge-feedback.is-error {
+  background: #fee2e2 !important;
+  color: #7f1d1d !important;
+  border: 2px solid #991b1b !important;
+}
+
+.challenge-feedback.is-info {
+  background: #e0f2fe !important;
+  color: #0c4a6e !important;
+  border: 2px solid #075985 !important;
+}
+
 .pause-subtitle,
 .pixel-sub,
 .char-field label {
