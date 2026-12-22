@@ -306,6 +306,16 @@ export class Level1CampusScene extends Phaser.Scene {
           label: 'Enter Championship Auditorium',
           building: b
         });
+      } else if (['computer_lab', 'webdev_club', 'robotics_club', 'cyber_club', 'gym', 'library'].includes(b.id)) {
+        // Enterable separate Lab / Self-Grind Room!
+        this.buildingZones.push({
+          type: 'lab',
+          x: b.doorX,
+          y: b.doorY + 18,
+          radius: 58,
+          label: `Enter ${b.label} (Self-Grind)`,
+          building: b
+        });
       }
 
       sprite.setData('buildingId', b.id);
@@ -381,8 +391,8 @@ export class Level1CampusScene extends Phaser.Scene {
 
   buildPlayer() {
     const tier = this.computeAppearanceTier();
-    const spawnX = this.payload?.spawnX ?? CAMPUS_SPAWN.x;
-    const spawnY = this.payload?.spawnY ?? CAMPUS_SPAWN.y;
+    const spawnX = this.payload?.spawnPos?.x ?? this.payload?.spawnX ?? CAMPUS_SPAWN.x;
+    const spawnY = this.payload?.spawnPos?.y ?? this.payload?.spawnY ?? CAMPUS_SPAWN.y;
 
     this.playerSprite = this.physics.add.sprite(spawnX, spawnY, `player-tier-${tier}`);
     this.playerSprite.setCollideWorldBounds(true);
@@ -697,6 +707,12 @@ export class Level1CampusScene extends Phaser.Scene {
       this.openNoticeboard();
     } else if (target.type === 'auditorium') {
       this.openAuditoriumGate();
+    } else if (target.type === 'lab') {
+      this.gameManager.audio?.playDoor();
+      this.sceneManager.goTo('level1-lab', {
+        building: target.building,
+        returnPos: { x: target.building.doorX, y: target.building.doorY + 46 }
+      });
     } else if (target.type === 'npc') {
       this.openNpcDialogue(target.def);
     }
@@ -939,24 +955,21 @@ export class Level1CampusScene extends Phaser.Scene {
       this.gameManager.achievements.unlock('l1_imposter_exposed');
 
       const targetDomain = npc.bluff.skillCheck.domainId || 'webDevelopment';
-      const wp = resolveMissionWaypoint({
-        id: `redemption_${npc.bluff.id}`,
-        domainId: targetDomain,
-        title: `Train ${status.label} (${status.current}/${status.required}) for Redemption`
-      });
-      if (wp) {
-        this.gameManager.activeWaypoint = wp;
-        this.gameManager.events.emit('waypoint:changed', wp);
+      const labId = targetDomain === 'webDevelopment' ? 'computer_lab' : (targetDomain === 'cybersecurity' ? 'cyber_club' : targetDomain === 'robotics' ? 'robotics_club' : 'gym');
+      const labWp = resolveBuildingWaypoint(labId, `Self-Grind ${status.label} (${status.current}/${status.required})`);
+      if (labWp) {
+        this.gameManager.activeWaypoint = { ...labWp, missionId: `redemption_${npc.bluff.id}` };
+        this.gameManager.events.emit('waypoint:changed', this.gameManager.activeWaypoint);
       }
 
       this.ui.notifications?.show(
-        `Exposed (-8 Aura, -3 Rep). SPECIAL TASK unlocked: Reach ${status.label} ${status.required} in the club & return to ${npc.name} for +25 AURA!`,
+        `Exposed (-8 Aura, -3 Rep). Go self-grind in ${labWp?.label || 'the Lab'} to reach ${status.label} ${status.required}, then return to ${npc.name} for +25 AURA!`,
         { title: "PROVE 'EM WRONG", type: 'warning', duration: 6000 }
       );
       this.ui.dialogueBox?.show({
         speaker: npc.name,
         role: npc.role,
-        text: `${npc.bluff.failLine} (Special Task unlocked: Reach ${status.label} ${status.required} and come back to prove them wrong for +25 Aura & +10 Rep!)`
+        text: `${npc.bluff.failLine} Don't expect me to teach you — go self-grind ${status.label} inside ${labWp?.label || 'the Lab'}, reach ${status.required}, and come back to prove me wrong for +25 Aura & +10 Rep!`
       });
     }
     this.gameManager.saveGame();

@@ -192,6 +192,7 @@ function bootstrap() {
       sceneKey === 'level0-campus' ||
       sceneKey === 'level0-interior' ||
       sceneKey === 'level1-campus' ||
+      sceneKey === 'level1-lab' ||
       sceneKey === 'level2-hub';
 
     hud.setVisible(!inPrologue && !inCreate);

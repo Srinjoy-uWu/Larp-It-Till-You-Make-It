@@ -186,6 +186,14 @@ export class MissionLogPanel {
         const npcId = card.dataset.trackRedemption;
         const r = redemptions.find((item) => item.npc.id === npcId);
         if (!r) return;
+        const labId =
+          r.targetDomain === 'webDevelopment'
+            ? 'computer_lab'
+            : r.targetDomain === 'cybersecurity'
+              ? 'cyber_club'
+              : r.targetDomain === 'robotics'
+                ? 'robotics_club'
+                : 'gym';
         const wp = r.ready
           ? {
               missionId: `redemption_${r.npc.bluff.id}`,
@@ -196,11 +204,10 @@ export class MissionLogPanel {
               x: r.npc.x,
               y: r.npc.y
             }
-          : resolveMissionWaypoint({
-              id: `redemption_${r.npc.bluff.id}`,
-              domainId: r.targetDomain,
-              title: `Train ${r.skillLabel} (${r.current}/${r.required})`
-            });
+          : {
+              ...resolveBuildingWaypoint(labId, `Self-Grind ${r.skillLabel} (${r.current}/${r.required})`),
+              missionId: `redemption_${r.npc.bluff.id}`
+            };
         if (!wp) return;
         this.gameManager.activeWaypoint = wp;
         this.gameManager.audio?.playUiClick();

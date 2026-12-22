@@ -3,6 +3,7 @@ import { LEVEL1_ACHIEVEMENTS } from '../../data/level1/achievements.js';
 import { LEVEL1_MISSIONS } from '../../data/level1/missions.js';
 import { CollegeCompetitionScene } from './CollegeCompetitionScene.js';
 import { Level1CampusScene } from './Level1CampusScene.js';
+import { LabRoomScene } from './LabRoomScene.js';
 
 /**
  * Registers all Level 1 scenes, missions, and achievements onto GameManager.
@@ -23,5 +24,11 @@ export function registerLevel1(gameManager, uiHelpers = {}) {
     engine: GAME_CONFIG.engines.PHASER,
     levelId: 1,
     sceneClass: CollegeCompetitionScene
+  });
+
+  gameManager.scenes.register('level1-lab', {
+    engine: GAME_CONFIG.engines.PHASER,
+    levelId: 1,
+    sceneClass: LabRoomScene
   });
 }
