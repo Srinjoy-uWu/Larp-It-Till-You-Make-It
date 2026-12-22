@@ -308,42 +308,54 @@ export class LabRoomScene extends Phaser.Scene {
         (m) => m.domainId === this.domainId && m.rewards?.skills?.some((s) => s.skillId === skill.id)
       ) || LEVEL1_MISSIONS.find((m) => m.domainId === this.domainId);
 
-    const drillMission = matchingMission
-      ? {
-          ...matchingMission,
-          title: `Self-Grind: ${skill.name} Lab Drill`,
-          rewards: {
-            aura: 0,
-            reputation: 0,
-            skills: [{ domainId: this.domainId, skillId: skill.id, amount: 12 }]
-          }
-        }
-      : {
-          id: `drill_${this.domainId}_${skill.id}`,
-          domainId: this.domainId,
-          title: `Self-Grind: ${skill.name}`,
-          difficulty: 'Lab Drill',
-          lesson: {
-            title: `${skill.name} Practice`,
-            summary: `Focused solo practice in ${domain.name}. Earn real skill points here — then prove doubters wrong outside for insane Aura!`,
-            tips: ['Real skill comes from repetition, not bluffing.', 'Return to any NPC who exposed you once ready!']
-          },
-          challenge: {
+    const drillMission = {
+      id: `drill_${this.domainId}_${skill.id}`,
+      domainId: this.domainId,
+      title: `Self-Grind: ${skill.name} Lab Session`,
+      difficulty: 'Solo Grind · 2 Tasks',
+      lesson: matchingMission?.lesson || {
+        title: `${skill.name} Practice`,
+        bullets: [
+          `Focused solo practice in ${domain.name}.`,
+          'Complete both lab mini-tasks to lock in real skill points.',
+          'Then return outside to prove doubters wrong for insane Aura!'
+        ]
+      },
+      challenge: {
+        type: 'multi-step',
+        steps: [
+          {
+            label: 'Concept Check',
             type: 'quiz',
-            prompt: `In ${domain.name}, what is the fastest way to actually build ${skill.name} skill?`,
+            prompt: `Task 1/2: In ${domain.name}, what builds genuine ${skill.name} skill fastest?`,
             options: [
-              { label: 'Hands-on practice, reading docs, and building real mini-projects', correct: true },
+              { label: 'Hands-on practice, reading docs, and debugging real errors yourself', correct: true },
               { label: 'Claiming you already know it to seniors', correct: false },
-              { label: 'Skipping lab sessions forever', correct: false },
-              { label: 'Copying answers without understanding', correct: false }
+              { label: 'Skipping lab practice forever', correct: false },
+              { label: 'Memorizing buzzwords without building anything', correct: false }
             ]
           },
-          rewards: {
-            aura: 0,
-            reputation: 0,
-            skills: [{ domainId: this.domainId, skillId: skill.id, amount: 12 }]
-          }
-        };
+          matchingMission?.challenge
+            ? { ...matchingMission.challenge, label: 'Hands-On Drill' }
+            : {
+                label: 'Applied Check',
+                type: 'quiz',
+                prompt: `Task 2/2: You hit a bug while practicing ${skill.name}. What do real builders do?`,
+                options: [
+                  { label: 'Read the error message, isolate the root cause, and test a fix', correct: true },
+                  { label: 'Hide the error and pretend it works', correct: false },
+                  { label: 'Blame the lab computer and quit', correct: false },
+                  { label: 'Delete the project immediately', correct: false }
+                ]
+              }
+        ]
+      },
+      rewards: {
+        aura: 0,
+        reputation: 0,
+        skills: [{ domainId: this.domainId, skillId: skill.id, amount: 12 }]
+      }
+    };
 
     this.ui.challengeOverlay?.open({
       mission: drillMission,

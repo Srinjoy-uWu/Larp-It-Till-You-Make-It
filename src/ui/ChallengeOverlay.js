@@ -55,7 +55,13 @@ export class ChallengeOverlay {
     this.titleEl.textContent = mission.title;
 
     if (mission.lesson) {
-      const bullets = (mission.lesson.bullets || []).map((b) => `<li>${formatInlineCode(b)}</li>`).join('');
+      const bulletList = Array.isArray(mission.lesson.bullets)
+        ? mission.lesson.bullets
+        : [
+            ...(mission.lesson.summary ? [mission.lesson.summary] : []),
+            ...(Array.isArray(mission.lesson.tips) ? mission.lesson.tips : [])
+          ];
+      const bullets = bulletList.map((b) => `<li>${formatInlineCode(b)}</li>`).join('');
       this.lessonEl.innerHTML = `<strong>Learn: ${escapeHtml(mission.lesson.title)}</strong><ul>${bullets}</ul>`;
       this.lessonEl.classList.remove('is-hidden');
     } else {
@@ -97,6 +103,20 @@ export class ChallengeOverlay {
     };
 
     const ch = mission.challenge;
+    if (ch.type === 'multi-step' && Array.isArray(ch.steps) && ch.steps.length > 0) {
+      this.renderMultiStep(ch, complete, { mission, domainName, domainColor, onPass, onFail, onClose });
+      this.element.classList.remove('is-hidden');
+      return;
+    }
+
+    this.dispatchChallenge(ch, complete);
+    this.element.classList.remove('is-hidden');
+  }
+
+  dispatchChallenge(ch, complete) {
+    this.bodyEl.innerHTML = '';
+    this.footerEl.innerHTML = '';
+    this.promptEl.textContent = ch?.prompt || '';
     switch (ch.type) {
       case 'html-builder':
         this.renderHtmlBuilder(ch, complete);
@@ -140,11 +160,90 @@ export class ChallengeOverlay {
       case 'pattern-memory':
         this.renderPatternMemory(ch, complete);
         break;
+      case 'quiz':
+        this.renderQuiz(ch, complete);
+        break;
       default:
-        this.bodyEl.textContent = 'Unsupported challenge type.';
+        this.bodyEl.textContent = `Unsupported challenge type: ${ch.type}`;
+    }
+  }
+
+  /**
+   * Renders a sequential chain of mini-tasks that must ALL be passed
+   * to complete a single LARP mission or National event.
+   */
+  renderMultiStep(ch, finalComplete) {
+    const steps = ch.steps;
+    let current = 0;
+
+    const runStep = () => {
+      this.cleanupActive();
+      const step = steps[current];
+      this.badgeEl.textContent = `TASK ${current + 1} / ${steps.length}${step.label ? ` · ${step.label}` : ''}`;
+      this.setFeedback('', '');
+
+      const stepComplete = (passed, extraMsg = '') => {
+        this.cleanupActive();
+        if (!passed) {
+          this.setFeedback(extraMsg || 'Not quite — retry this mini-task!', 'error');
+          this.footerEl.innerHTML = '';
+          const retryBtn = document.createElement('button');
+          retryBtn.type = 'button';
+          retryBtn.className = 'ui-btn ui-btn-primary';
+          retryBtn.textContent = 'Retry Mini-Task';
+          retryBtn.addEventListener('click', runStep);
+          this.footerEl.appendChild(retryBtn);
+          return;
+        }
+
+        if (current + 1 < steps.length) {
+          this.setFeedback(extraMsg || `Mini-task ${current + 1}/${steps.length} cleared!`, 'success');
+          this.footerEl.innerHTML = '';
+          const nextBtn = document.createElement('button');
+          nextBtn.type = 'button';
+          nextBtn.className = 'ui-btn ui-btn-primary';
+          nextBtn.textContent = `Next Task (${current + 2}/${steps.length}) ▸`;
+          nextBtn.addEventListener('click', () => {
+            current += 1;
+            runStep();
+          });
+          this.footerEl.appendChild(nextBtn);
+        } else {
+          finalComplete(true, extraMsg || `All ${steps.length} mini-tasks completed!`);
+        }
+      };
+
+      this.dispatchChallenge(step, stepComplete);
+    };
+
+    runStep();
+  }
+
+  /**
+   * Clean interactive multiple-choice challenge fallback.
+   */
+  renderQuiz(ch, complete) {
+    const list = document.createElement('div');
+    list.className = 'ch-options-list';
+    list.style.cssText = 'display:flex;flex-direction:column;gap:8px;margin-top:8px;';
+
+    for (const opt of ch.options || []) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ui-btn';
+      btn.style.cssText = 'text-align:left;padding:11px 14px;line-height:1.35;';
+      btn.textContent = opt.label;
+      btn.addEventListener('click', () => {
+        if (opt.correct) {
+          complete(true, opt.feedback || 'Correct! Solid engineering judgement.');
+        } else {
+          complete(false, opt.feedback || 'Not quite — review the lesson brief and try again.');
+        }
+      });
+      list.appendChild(btn);
     }
 
-    this.element.classList.remove('is-hidden');
+    this.bodyEl.appendChild(list);
   }
 
   setFeedback(msg, type) {
