@@ -45,7 +45,8 @@ export const PROGRESSION_CONFIG = {
       name: 'Level 1',
       subtitle: 'The Imposter',
       engine: 'phaser',
-      requirements: {
+      requirements: {},
+      finaleRequirements: {
         minAura: 100,
         minOverallSkill: 50,
         minProjects: 1,
@@ -58,7 +59,12 @@ export const PROGRESSION_CONFIG = {
       name: 'Level 2',
       subtitle: 'National Level',
       engine: 'phaser',
-      requirements: {}
+      requirements: {
+        minAura: 100,
+        minOverallSkill: 50,
+        minProjects: 1,
+        minDomainsWithMissions: 2
+      }
     }
   ]
 };
