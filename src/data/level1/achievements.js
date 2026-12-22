@@ -17,6 +17,13 @@ export const LEVEL1_ACHIEVEMENTS = [
     tier: 'level1'
   },
   {
+    id: 'l1_redemption_arc',
+    title: "Prove 'Em Wrong",
+    description: 'Got exposed, trained up for real in the club, and stunned a doubter for massive Aura.',
+    auraReward: 10,
+    tier: 'level1'
+  },
+  {
     id: 'l1_first_project',
     title: 'Actually Shipped It',
     description: 'Completed your first real practical project.',

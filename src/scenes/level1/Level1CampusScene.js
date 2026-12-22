@@ -16,6 +16,7 @@ import {
 } from '../../data/level1/campusLayout.js';
 import { LEVEL1_MISSIONS } from '../../data/level1/missions.js';
 import { LEVEL1_NPCS } from '../../data/level1/npcs.js';
+import { resolveBuildingWaypoint, resolveMissionWaypoint } from '../../utils/waypoints.js';
 import { ensureLevel1Textures, ensureNpcTexture } from './PixelArtFactory.js';
 
 /**
@@ -54,6 +55,7 @@ export class Level1CampusScene extends Phaser.Scene {
     this.buildAmbientStudents();
     this.buildPlayer();
     this.buildHudOverlays();
+    this.buildWaypointVisuals();
 
     this.cursors = this.input.keyboard.createCursorKeys();
     this.wasd = this.input.keyboard.addKeys({
@@ -71,20 +73,46 @@ export class Level1CampusScene extends Phaser.Scene {
       this.syncPlayerAppearance();
       this.refreshNpcMarkers();
     });
+    this.waypointChangedUnsub = this.gameManager.events.on('waypoint:changed', (wp) => {
+      this.applyWaypoint(wp);
+    });
 
     this.refreshNpcMarkers();
     this.gameManager.player.getState().meta.lastSceneKey = 'level1-campus';
 
-    // Friendly welcome banner on first entry
-    if (!this.payload?.returningFromCompetition) {
+    // Show Level 0 welcome sequence when arriving straight from Character Creation
+    if (this.payload?.showIntro) {
+      const introLines = [
+        { title: 'Welcome to College!', body: 'Want to build a project? Want to become somebody?', type: 'info', delay: 250 },
+        { title: 'Reality Check', body: 'Unfortunately, you currently have zero skills.', type: 'warning', delay: 2200 },
+        { title: 'TIME TO LARP.', body: 'Follow the glowing waypoint to the Web Development Club and press E!', type: 'success', delay: 4100 }
+      ];
+      introLines.forEach((item) => {
+        this.time.delayedCall(item.delay, () => {
+          this.ui.notifications?.show(item.body, {
+            title: item.title,
+            type: item.type,
+            duration: 3800
+          });
+        });
+      });
+
+      const starterWp = resolveBuildingWaypoint('webdev_club', 'Visit Web Development Club');
+      if (starterWp) {
+        this.gameManager.activeWaypoint = starterWp;
+        this.gameManager.events.emit('waypoint:changed', starterWp);
+      }
+    } else if (this.gameManager.activeWaypoint) {
+      this.applyWaypoint(this.gameManager.activeWaypoint);
+    } else if (!this.payload?.returningFromCompetition) {
       const focusName = this.payload?.focusDomain ? DOMAINS[this.payload.focusDomain]?.clubName : null;
       const body = focusName
-        ? `Welcome to Level 1! Head to ${focusName} (or any club) and press E to join and start real missions.`
-        : 'Explore the campus, press E near NPCs to join clubs, complete real missions, and qualify at the Central Auditorium!';
+        ? `Head to ${focusName} (or click any mission in Missions to set a waypoint!).`
+        : 'Explore campus, press E near NPCs to join clubs, or click any mission in Missions to get a waypoint.';
       this.ui.notifications?.show(body, {
-        title: 'Level 1 — The Imposter',
-        type: 'warning',
-        duration: 4800
+        title: 'Campus',
+        type: 'info',
+        duration: 4200
       });
     }
   }
@@ -576,6 +604,15 @@ export class Level1CampusScene extends Phaser.Scene {
       this.minimapY + py * (this.minimapH / CAMPUS_SIZE.height)
     );
 
+    // Emit player position for shared MapPanel
+    if (!this._lastMapEmit || this.time.now - this._lastMapEmit > 120) {
+      this._lastMapEmit = this.time.now;
+      this.gameManager.events.emit('campus:playerMoved', { x: px, y: py });
+    }
+
+    // Update live waypoint arrow & distance tracker
+    this.updateWaypointVisuals(px, py);
+
     // Location badge
     this.updateLocationLabel(px, py);
 
@@ -819,6 +856,38 @@ export class Level1CampusScene extends Phaser.Scene {
       });
     }
 
+    // Special "Prove 'Em Wrong" Redemption Task after being exposed
+    if (npc.bluff && state.npcStates[npc.bluff.id] === 'exposed') {
+      const status = this.getBluffCheckStatus(npc);
+      if (status.passed) {
+        choices.push({
+          label: `★ PROVE ${npc.name.toUpperCase()} WRONG (+25 Aura, +10 Rep)!`,
+          primary: true,
+          onSelect: () => this.resolveRedemption(npc)
+        });
+      } else {
+        choices.push({
+          label: `Redemption Task: Need ${status.label} (${status.current}/${status.required})`,
+          onSelect: () => {
+            const targetDomain = npc.bluff.skillCheck.domainId || 'webDevelopment';
+            const wp = resolveMissionWaypoint({
+              id: `redemption_${npc.bluff.id}`,
+              domainId: targetDomain,
+              title: `Train ${status.label} to prove ${npc.name} wrong`
+            });
+            if (wp) {
+              this.gameManager.activeWaypoint = wp;
+              this.gameManager.events.emit('waypoint:changed', wp);
+            }
+            this.ui.notifications?.show(
+              `Skill up in ${DOMAINS[targetDomain]?.clubName || 'the club'} to ${status.label} ${status.required}, then return to ${npc.name} for +25 Aura!`,
+              { title: 'Special Task', type: 'warning', duration: 4800 }
+            );
+          }
+        });
+      }
+    }
+
     choices.push({ label: 'See you around' });
 
     this.ui.dialogueBox?.show({
@@ -829,16 +898,34 @@ export class Level1CampusScene extends Phaser.Scene {
     });
   }
 
-  resolveBluff(npc) {
+  getBluffCheckStatus(npc) {
     const state = this.gameManager.player.getState();
     const check = npc.bluff.skillCheck;
-    const passed = check.overallMin
-      ? state.overallSkill >= check.overallMin
-      : (this.gameManager.skills.getSkill(check.domainId, check.skillId) || 0) >= check.min;
+    if (check.overallMin) {
+      return {
+        passed: state.overallSkill >= check.overallMin,
+        current: state.overallSkill,
+        required: check.overallMin,
+        label: 'Overall Skill'
+      };
+    }
+    const current = this.gameManager.skills.getSkill(check.domainId, check.skillId) || 0;
+    const skillName = DOMAINS[check.domainId]?.skills?.[check.skillId]?.name || check.skillId;
+    return {
+      passed: current >= check.min,
+      current,
+      required: check.min,
+      label: skillName
+    };
+  }
 
-    state.npcStates[npc.bluff.id] = passed ? 'passed' : 'exposed';
+  resolveBluff(npc) {
+    const state = this.gameManager.player.getState();
+    const status = this.getBluffCheckStatus(npc);
 
-    if (passed) {
+    state.npcStates[npc.bluff.id] = status.passed ? 'passed' : 'exposed';
+
+    if (status.passed) {
       this.gameManager.aura.add(5, `Backed up bold claim to ${npc.name}`);
       this.gameManager.reputation.add(4, `Earned ${npc.name}'s respect`);
       this.ui.notifications?.show('You backed up the claim with real skill! +5 Aura, +4 Rep', {
@@ -850,14 +937,61 @@ export class Level1CampusScene extends Phaser.Scene {
       this.gameManager.aura.remove(8, `Exposed bluffing to ${npc.name}`);
       this.gameManager.reputation.remove(3, `Lost credibility with ${npc.name}`);
       this.gameManager.achievements.unlock('l1_imposter_exposed');
-      this.ui.notifications?.show('Exposed for pretending! -8 Aura, -3 Rep. Build the real skill!', {
-        title: 'LARP Exposed',
-        type: 'error',
-        duration: 4200
+
+      const targetDomain = npc.bluff.skillCheck.domainId || 'webDevelopment';
+      const wp = resolveMissionWaypoint({
+        id: `redemption_${npc.bluff.id}`,
+        domainId: targetDomain,
+        title: `Train ${status.label} (${status.current}/${status.required}) for Redemption`
       });
-      this.ui.dialogueBox?.show({ speaker: npc.name, role: npc.role, text: npc.bluff.failLine });
+      if (wp) {
+        this.gameManager.activeWaypoint = wp;
+        this.gameManager.events.emit('waypoint:changed', wp);
+      }
+
+      this.ui.notifications?.show(
+        `Exposed (-8 Aura, -3 Rep). SPECIAL TASK unlocked: Reach ${status.label} ${status.required} in the club & return to ${npc.name} for +25 AURA!`,
+        { title: "PROVE 'EM WRONG", type: 'warning', duration: 6000 }
+      );
+      this.ui.dialogueBox?.show({
+        speaker: npc.name,
+        role: npc.role,
+        text: `${npc.bluff.failLine} (Special Task unlocked: Reach ${status.label} ${status.required} and come back to prove them wrong for +25 Aura & +10 Rep!)`
+      });
     }
     this.gameManager.saveGame();
+  }
+
+  resolveRedemption(npc) {
+    const state = this.gameManager.player.getState();
+    const status = this.getBluffCheckStatus(npc);
+    if (!status.passed || state.npcStates[npc.bluff.id] === 'redeemed') return;
+
+    state.npcStates[npc.bluff.id] = 'redeemed';
+    this.gameManager.aura.add(25, `Proved ${npc.name} wrong with real skill!`);
+    this.gameManager.reputation.add(10, `Legendary redemption with ${npc.name}`);
+    const ach = this.gameManager.achievements.unlock('l1_redemption_arc');
+    this.gameManager.audio?.playInitSurge();
+
+    if (this.gameManager.activeWaypoint?.missionId === `redemption_${npc.bluff.id}`) {
+      this.gameManager.activeWaypoint = null;
+      this.gameManager.events.emit('waypoint:changed', null);
+    }
+
+    this.gameManager.saveGame();
+    this.refreshNpcMarkers();
+    this.syncPlayerAppearance();
+
+    const bonusText = ach.ok ? ' +10 bonus Aura (Badge unlocked)!' : '';
+    this.ui.notifications?.show(
+      `INSANE AURA! +25 Aura · +10 Rep${bonusText}`,
+      { title: "★ PROVED 'EM WRONG!", type: 'success', duration: 6000 }
+    );
+    this.ui.dialogueBox?.show({
+      speaker: npc.name,
+      role: `${npc.role} · STUNNED`,
+      text: `Wait... you actually went to the club, trained ${status.label} to ${status.current}, and came back to back it up? Respect. You really are farming aura now.`
+    });
   }
 
   launchMission(npc, mission, isPractice = false) {
@@ -938,6 +1072,12 @@ export class Level1CampusScene extends Phaser.Scene {
     this.refreshNpcMarkers();
     this.syncPlayerAppearance();
 
+    // Auto-clear waypoint when its tracked mission is completed
+    if (this.gameManager.activeWaypoint?.missionId === mission.id) {
+      this.gameManager.activeWaypoint = null;
+      this.gameManager.events.emit('waypoint:changed', null);
+    }
+
     this.ui.dialogueBox?.show({
       speaker: npc.name,
       role: npc.role,
@@ -984,7 +1124,138 @@ export class Level1CampusScene extends Phaser.Scene {
     }
   }
 
+  buildWaypointVisuals() {
+    // Pulsing target ring on destination
+    this.wpBeacon = this.add.circle(0, 0, 26, 0xf5a623, 0.24).setDepth(5).setVisible(false);
+    this.wpBeacon.setStrokeStyle(3, 0xf5a623, 0.95);
+    this.tweens.add({
+      targets: this.wpBeacon,
+      scale: 1.45,
+      alpha: 0.2,
+      duration: 950,
+      repeat: -1,
+      ease: 'Sine.easeOut'
+    });
+
+    // Bouncing marker above destination
+    this.wpPinText = this.add
+      .text(0, 0, '▼', {
+        fontFamily: 'monospace',
+        fontSize: '20px',
+        color: '#f5a623',
+        stroke: '#0b1020',
+        strokeThickness: 4
+      })
+      .setOrigin(0.5)
+      .setDepth(9998)
+      .setVisible(false);
+    this.tweens.add({
+      targets: this.wpPinText,
+      alpha: 0.6,
+      duration: 500,
+      yoyo: true,
+      repeat: -1
+    });
+
+    // Directional compass arrow orbiting around the player
+    this.wpArrow = this.add
+      .text(0, 0, '➤', {
+        fontFamily: 'monospace',
+        fontSize: '18px',
+        color: '#f5a623',
+        stroke: '#0b1020',
+        strokeThickness: 4
+      })
+      .setOrigin(0.5)
+      .setDepth(9997)
+      .setVisible(false);
+
+    // Waypoint dot on the in-canvas minimap
+    this.wpMinimapDot = this.add
+      .circle(0, 0, 4.5, 0xf5a623)
+      .setDepth(1002)
+      .setVisible(false);
+    this.wpMinimapDot.setScrollFactor(0);
+    this.wpMinimapDot.setStrokeStyle(1.5, 0xffffff);
+
+    // HTML tracker pill at top-center below HUD
+    this.wpPill = document.createElement('div');
+    this.wpPill.className = 'waypoint-pill is-hidden';
+    this.wpPill.innerHTML = `
+      <span class="wp-pill-dot"></span>
+      <span class="wp-pill-text" data-wp-text></span>
+      <button type="button" class="wp-pill-clear" title="Clear waypoint" data-wp-clear>✕</button>
+    `;
+    this.wpPill.querySelector('[data-wp-clear]').addEventListener('click', () => {
+      this.gameManager.activeWaypoint = null;
+      this.gameManager.events.emit('waypoint:changed', null);
+    });
+    this.gameManager.uiRoot.appendChild(this.wpPill);
+  }
+
+  applyWaypoint(wp) {
+    this.activeWaypoint = wp || null;
+    if (!wp) {
+      this.wpBeacon?.setVisible(false);
+      this.wpPinText?.setVisible(false);
+      this.wpArrow?.setVisible(false);
+      this.wpMinimapDot?.setVisible(false);
+      this.wpPill?.classList.add('is-hidden');
+      return;
+    }
+
+    const hexColor = Phaser.Display.Color.HexStringToColor(wp.color || '#f5a623').color;
+    this.wpBeacon?.setPosition(wp.x, wp.y + 8).setStrokeStyle(3, hexColor, 0.95).setFillStyle(hexColor, 0.2).setVisible(true);
+    this.wpPinText?.setColor(wp.color || '#f5a623').setVisible(true);
+    this.wpArrow?.setColor(wp.color || '#f5a623').setVisible(true);
+    this.wpMinimapDot
+      ?.setFillStyle(hexColor)
+      .setPosition(
+        this.minimapX + wp.x * (this.minimapW / CAMPUS_SIZE.width),
+        this.minimapY + wp.y * (this.minimapH / CAMPUS_SIZE.height)
+      )
+      .setVisible(true);
+
+    if (this.wpPill) {
+      this.wpPill.querySelector('.wp-pill-dot').style.background = wp.color || '#f5a623';
+      this.wpPill.classList.remove('is-hidden');
+    }
+  }
+
+  updateWaypointVisuals(px, py) {
+    const wp = this.activeWaypoint;
+    if (!wp || !this.wpArrow || !this.wpPinText) return;
+
+    const dx = wp.x - px;
+    const dy = wp.y - py;
+    const dist = Math.hypot(dx, dy);
+    const meters = Math.max(0, Math.round(dist / 16));
+
+    const bob = Math.sin(this.time.now / 220) * 6;
+    this.wpPinText.setPosition(wp.x, wp.y - 54 + bob);
+
+    if (dist > 64) {
+      const angle = Math.atan2(dy, dx);
+      this.wpArrow
+        .setPosition(px + Math.cos(angle) * 46, py + Math.sin(angle) * 46)
+        .setRotation(angle)
+        .setVisible(true);
+    } else {
+      this.wpArrow.setVisible(false);
+    }
+
+    const textEl = this.wpPill?.querySelector('[data-wp-text]');
+    if (textEl) {
+      textEl.textContent = dist <= 80
+        ? `ARRIVED · ${wp.label} (Press E)`
+        : `${wp.title || wp.label} · ${meters}m`;
+    }
+  }
+
   cleanup() {
     this.playerChangedUnsub?.();
+    this.waypointChangedUnsub?.();
+    this.wpPill?.remove();
+    this.wpPill = null;
   }
 }

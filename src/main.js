@@ -128,14 +128,14 @@ function bootstrap() {
     gameManager.togglePause();
   });
 
-  // Compact dev switcher bar (lets both devs jump between Prologue, Level 0, and Level 1)
+  // Compact dev switcher bar (Prologue -> Character Creation -> Unified Campus)
   const bar = document.createElement('div');
   bar.className = 'foundation-bar';
   bar.innerHTML = `
-    <span class="foundation-tag">DEV SWITCHER</span>
+    <span class="foundation-tag">QUICK NAV</span>
     <button type="button" class="ui-btn ui-btn-sm" data-cmd="prologue">Prologue (3D)</button>
-    <button type="button" class="ui-btn ui-btn-sm" data-cmd="level0">Level 0</button>
-    <button type="button" class="ui-btn ui-btn-sm ui-btn-primary" data-cmd="level1">Level 1 (Campus)</button>
+    <button type="button" class="ui-btn ui-btn-sm" data-cmd="create">Character</button>
+    <button type="button" class="ui-btn ui-btn-sm ui-btn-primary" data-cmd="campus">Campus</button>
     <button type="button" class="ui-btn ui-btn-sm" data-cmd="save">Save</button>
   `;
 
@@ -143,11 +143,11 @@ function bootstrap() {
     bar.querySelectorAll('button[data-cmd]').forEach((b) => b.classList.remove('is-active'));
     const map = {
       prologue: 'prologue',
-      'level0-create': 'level0',
-      'level0-campus': 'level0',
-      'level0-interior': 'level0',
-      'level1-campus': 'level1',
-      'level1-competition': 'level1'
+      'level0-create': 'create',
+      'level0-campus': 'campus',
+      'level0-interior': 'campus',
+      'level1-campus': 'campus',
+      'level1-competition': 'campus'
     };
     const activeCmd = map[sceneKey];
     if (activeCmd) {
@@ -158,18 +158,14 @@ function bootstrap() {
   bar.addEventListener('click', (event) => {
     const btn = event.target.closest('button[data-cmd]');
     if (!btn) return;
+    gameManager.audio.playUiClick();
     const cmd = btn.dataset.cmd;
 
     if (cmd === 'prologue') {
       gameManager.scenes.goTo('prologue');
-    } else if (cmd === 'level0') {
-      const p = gameManager.player.getState();
-      const target =
-        p.meta.characterCreated && p.name && p.age >= GAME_CONFIG.minPlayerAge
-          ? 'level0-campus'
-          : 'level0-create';
-      gameManager.scenes.goTo(target);
-    } else if (cmd === 'level1') {
+    } else if (cmd === 'create') {
+      gameManager.scenes.goTo('level0-create');
+    } else if (cmd === 'campus') {
       gameManager.scenes.goTo('level1-campus');
     } else if (cmd === 'save') {
       const res = gameManager.saveGame();

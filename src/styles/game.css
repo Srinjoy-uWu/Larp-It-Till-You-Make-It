@@ -623,3 +623,111 @@
 #phaser-root canvas {
   image-rendering: pixelated;
 }
+
+/* Unified Mission Waypoint UI */
+.waypoint-pill {
+  position: absolute;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: rgba(11, 16, 32, 0.92);
+  border: 1px solid rgba(245, 166, 35, 0.75);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: #f8fafc;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  z-index: 35;
+}
+
+.wp-pill-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--accent-amber);
+  flex-shrink: 0;
+}
+
+.wp-pill-clear {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.wp-pill-clear:hover {
+  color: #f8fafc;
+}
+
+.mission-item.is-clickable {
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.mission-item.is-clickable:hover {
+  border-color: var(--accent-amber);
+  background: rgba(245, 166, 35, 0.08);
+}
+
+.mission-item.is-tracked {
+  border-color: var(--accent-amber);
+  background: rgba(245, 166, 35, 0.12);
+}
+
+.waypoint-btn-inline {
+  margin-top: 8px;
+  width: 100%;
+}
+
+.map-pin.is-finale {
+  border-color: #f5a623;
+  color: #fde68a;
+}
+
+.map-waypoint-dot {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: #f5a623;
+  border: 2px solid #fff;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 12px rgba(245, 166, 35, 0.95);
+  animation: wp-pulse 1s infinite ease-in-out;
+}
+
+@keyframes wp-pulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(1.45); }
+}
+
+/* Special "Prove 'Em Wrong" Redemption Tasks */
+.redemption-box {
+  margin: 12px 0;
+  padding: 10px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(245, 166, 35, 0.14), rgba(124, 92, 255, 0.12));
+  border: 1px solid rgba(245, 166, 35, 0.65);
+}
+
+.redemption-title {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-amber);
+  margin-bottom: 8px;
+}
+
+.mission-item.is-ready {
+  border-color: var(--accent-green);
+  background: rgba(74, 222, 128, 0.12);
+}
