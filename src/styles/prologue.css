@@ -1,0 +1,6 @@
+/* Prologue-specific (Three.js realistic 3D) UI styles will live here in Stage B. */
+#three-root canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
