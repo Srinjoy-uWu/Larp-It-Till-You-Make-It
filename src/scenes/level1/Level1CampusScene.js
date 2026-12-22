@@ -77,10 +77,15 @@ export class Level1CampusScene extends Phaser.Scene {
 
     // Friendly welcome banner on first entry
     if (!this.payload?.returningFromCompetition) {
-      this.ui.notifications?.show(
-        'Explore the campus, press E near NPCs to join clubs, complete real missions, and qualify at the Central Auditorium!',
-        { title: 'Level 1 — The Imposter', type: 'warning', duration: 4800 }
-      );
+      const focusName = this.payload?.focusDomain ? DOMAINS[this.payload.focusDomain]?.clubName : null;
+      const body = focusName
+        ? `Welcome to Level 1! Head to ${focusName} (or any club) and press E to join and start real missions.`
+        : 'Explore the campus, press E near NPCs to join clubs, complete real missions, and qualify at the Central Auditorium!';
+      this.ui.notifications?.show(body, {
+        title: 'Level 1 — The Imposter',
+        type: 'warning',
+        duration: 4800
+      });
     }
   }
 

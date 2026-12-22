@@ -320,7 +320,7 @@
   border: 1px solid var(--border-subtle);
   border-radius: 9px;
   backdrop-filter: blur(8px);
-  z-index: 30;
+  z-index: 65;
 }
 
 .foundation-bar .ui-btn.is-active {

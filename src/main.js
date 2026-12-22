@@ -87,12 +87,21 @@ function bootstrap() {
 
   gameManager.events.on('ui:dialogue', ({ speaker, role, text, pages, choices, onContinue }) => {
     gameManager.uiDialogueOpen = true;
+    const wrappedChoices = Array.isArray(choices)
+      ? choices.map((c) => ({
+          ...c,
+          onSelect: () => {
+            gameManager.uiDialogueOpen = false;
+            c.onSelect?.();
+          }
+        }))
+      : null;
     dialogueBox.show({
       speaker,
       role,
       text,
       pages,
-      choices,
+      choices: wrappedChoices,
       onContinue: () => {
         gameManager.uiDialogueOpen = false;
         onContinue?.();

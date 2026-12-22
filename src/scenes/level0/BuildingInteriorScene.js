@@ -190,10 +190,34 @@ export class BuildingInteriorScene extends Phaser.Scene {
         const lines = this.building.interiorNpc.lines;
         const text = lines[this.lineIndex % lines.length];
         this.lineIndex += 1;
-        this.gameManager.events.emit('ui:dialogue', {
+        const canEnterLevel1 =
+          Boolean(this.building?.domainId) && this.sceneManager.registry.has('level1-campus');
+        const dialoguePayload = {
           speaker: `${this.building.interiorNpc.name} · ${this.building.interiorNpc.role}`,
           text
-        });
+        };
+
+        if (canEnterLevel1) {
+          dialoguePayload.choices = [
+            {
+              label: 'Start Level 1 — The Imposter ▸',
+              primary: true,
+              onSelect: () => {
+                if (!this.gameManager.missions.isCompleted('level0_explore_webdev')) {
+                  this.gameManager.missions.completeMission('level0_explore_webdev');
+                }
+                this.gameManager.saveGame();
+                this.sceneManager.goTo('level1-campus', {
+                  fromLevel0: true,
+                  focusDomain: this.building.domainId
+                });
+              }
+            },
+            { label: 'Keep exploring Level 0' }
+          ];
+        }
+
+        this.gameManager.events.emit('ui:dialogue', dialoguePayload);
       }
     } else {
       this.promptText.setVisible(false);
