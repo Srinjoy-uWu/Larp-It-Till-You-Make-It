@@ -111,46 +111,63 @@ export function ensurePixelTextures(scene) {
   createCharacterTexture(scene, 'char_player', 0x38bdf8, 0x1e293b, true);
 }
 
-export function createCharacterTexture(scene, key, shirtColor, pantsColor = 0x1f2937, hasBackpack = false) {
-  if (scene.textures.exists(key)) return key;
+export function createCharacterTexture(
+  scene,
+  key,
+  shirtColor,
+  pantsColor = 0x1f2937,
+  hasBackpack = false
+) {
+  const drawFrame = (texKey, stepOffset) => {
+    if (scene.textures.exists(texKey)) return;
 
-  const g = scene.make.graphics({ x: 0, y: 0, add: false });
-  // Shadow
-  g.fillStyle(0x000000, 0.32);
-  g.fillEllipse(12, 29, 18, 6);
-  // Optional backpack accent
-  if (hasBackpack) {
-    g.fillStyle(0xf5a623, 1);
-    g.fillRect(5, 14, 14, 9);
-  }
-  // Shoes / legs
-  g.fillStyle(pantsColor, 1);
-  g.fillRect(7, 22, 4, 7);
-  g.fillRect(13, 22, 4, 7);
-  g.fillStyle(0x0f172a, 1);
-  g.fillRect(7, 27, 4, 2);
-  g.fillRect(13, 27, 4, 2);
-  // Shirt / torso
-  g.fillStyle(shirtColor, 1);
-  g.fillRect(6, 13, 12, 10);
-  // Arms
-  g.fillStyle(0xf1c27d, 1);
-  g.fillRect(4, 14, 2, 7);
-  g.fillRect(18, 14, 2, 7);
-  // Head
-  g.fillStyle(0xf1c27d, 1);
-  g.fillRect(7, 4, 10, 9);
-  // Hair
-  g.fillStyle(0x1f1612, 1);
-  g.fillRect(6, 2, 12, 4);
-  g.fillRect(6, 4, 2, 3);
-  g.fillRect(16, 4, 2, 3);
-  // Eyes
-  g.fillStyle(0x0f172a, 1);
-  g.fillRect(9, 8, 2, 2);
-  g.fillRect(13, 8, 2, 2);
+    const g = scene.make.graphics({ x: 0, y: 0, add: false });
+    const bob = stepOffset === 0 ? 0 : -1;
 
-  g.generateTexture(key, 24, 32);
-  g.destroy();
+    // Shadow
+    g.fillStyle(0x000000, 0.32);
+    g.fillEllipse(12, 29, 18, 6);
+    // Optional backpack accent
+    if (hasBackpack) {
+      g.fillStyle(0xf5a623, 1);
+      g.fillRect(5, 14 + bob, 14, 9);
+    }
+    // Shoes / legs (stride offset for walk1/walk2)
+    const leftLegY = 22 + (stepOffset === 1 ? -2 : 0);
+    const rightLegY = 22 + (stepOffset === -1 ? -2 : 0);
+    g.fillStyle(pantsColor, 1);
+    g.fillRect(7, leftLegY, 4, 7);
+    g.fillRect(13, rightLegY, 4, 7);
+    g.fillStyle(0x0f172a, 1);
+    g.fillRect(7, leftLegY + 5, 4, 2);
+    g.fillRect(13, rightLegY + 5, 4, 2);
+    // Shirt / torso
+    g.fillStyle(shirtColor, 1);
+    g.fillRect(6, 13 + bob, 12, 10);
+    // Arms (subtle swing)
+    g.fillStyle(0xf1c27d, 1);
+    g.fillRect(4, 14 + bob + (stepOffset === 1 ? 1 : 0), 2, 7);
+    g.fillRect(18, 14 + bob + (stepOffset === -1 ? 1 : 0), 2, 7);
+    // Head
+    g.fillStyle(0xf1c27d, 1);
+    g.fillRect(7, 4 + bob, 10, 9);
+    // Hair
+    g.fillStyle(0x1f1612, 1);
+    g.fillRect(6, 2 + bob, 12, 4);
+    g.fillRect(6, 4 + bob, 2, 3);
+    g.fillRect(16, 4 + bob, 2, 3);
+    // Eyes
+    g.fillStyle(0x0f172a, 1);
+    g.fillRect(9, 8 + bob, 2, 2);
+    g.fillRect(13, 8 + bob, 2, 2);
+
+    g.generateTexture(texKey, 24, 32);
+    g.destroy();
+  };
+
+  drawFrame(key, 0);
+  drawFrame(`${key}_idle`, 0);
+  drawFrame(`${key}_walk1`, 1);
+  drawFrame(`${key}_walk2`, -1);
   return key;
 }

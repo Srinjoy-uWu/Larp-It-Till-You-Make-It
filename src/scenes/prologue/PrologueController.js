@@ -43,6 +43,14 @@ export function createPrologueScene({ container, gameManager, sceneManager }) {
       <div class="prologue-modal-card">
         <h2>Settings</h2>
         <label class="p-toggle">
+          <span>Sound Effects</span>
+          <input type="checkbox" data-setting="sound" ${gameManager.audio.muted ? '' : 'checked'} />
+        </label>
+        <label class="p-toggle">
+          <span>Volume</span>
+          <input type="range" min="0" max="100" value="${Math.round(gameManager.audio.volume * 100)}" data-setting="volume" />
+        </label>
+        <label class="p-toggle">
           <span>Ambient LED Glow</span>
           <input type="checkbox" data-setting="glow" checked />
         </label>
@@ -156,6 +164,7 @@ export function createPrologueScene({ container, gameManager, sceneManager }) {
     if (disposed) return;
 
     views.larpathon.classList.remove('is-hidden');
+    gameManager.audio.playNotification();
     gsap.fromTo(views.larpathon, { y: -24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55 });
     await wait(reducedMotion ? 900 : 2100);
     if (disposed) return;
@@ -186,6 +195,7 @@ export function createPrologueScene({ container, gameManager, sceneManager }) {
       bubble.append(label, text);
       chatLog.appendChild(bubble);
       chatLog.scrollTop = chatLog.scrollHeight;
+      gameManager.audio.playTyping(line.role);
       chatHint.textContent = line.role === 'player' ? 'AI is thinking...' : 'Typing response...';
 
       await wait(reducedMotion ? 450 : 1250);
@@ -205,10 +215,12 @@ export function createPrologueScene({ container, gameManager, sceneManager }) {
     gsap.fromTo(views.init, { scale: 0.92, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5 });
 
     bedroom.triggerInitGlow();
+    gameManager.audio.playInitSurge();
     await wait(reducedMotion ? 700 : 1500);
     if (disposed) return;
 
     views.glitch.classList.remove('is-hidden');
+    gameManager.audio.playGlitch();
     await wait(reducedMotion ? 300 : 750);
     if (disposed) return;
 
@@ -250,6 +262,7 @@ export function createPrologueScene({ container, gameManager, sceneManager }) {
 
     const btn = event.target.closest('button[data-action]');
     if (!btn) return;
+    gameManager.audio.playUiClick();
     const action = btn.dataset.action;
 
     if (action === 'start') {
@@ -271,6 +284,15 @@ export function createPrologueScene({ container, gameManager, sceneManager }) {
         type: 'warning'
       });
     }
+  });
+
+  root.querySelector('[data-setting="sound"]').addEventListener('change', (e) => {
+    gameManager.audio.setMuted(!e.target.checked);
+    if (e.target.checked) gameManager.audio.playUiClick();
+  });
+
+  root.querySelector('[data-setting="volume"]').addEventListener('input', (e) => {
+    gameManager.audio.setVolume(Number(e.target.value) / 100);
   });
 
   root.querySelector('[data-setting="glow"]').addEventListener('change', (e) => {

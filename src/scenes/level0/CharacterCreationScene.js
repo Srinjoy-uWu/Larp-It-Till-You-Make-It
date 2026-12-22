@@ -137,7 +137,14 @@ export class CharacterCreationScene extends Phaser.Scene {
       this.gameManager.saveGame();
       this.unmountForm();
 
-      await this.sceneManager.goTo('level0-campus', { showIntro: true });
+      // Enter the single unified pixel-art college campus directly
+      const targetScene = this.sceneManager.registry.has('level1-campus')
+        ? 'level1-campus'
+        : 'level0-campus';
+      await this.sceneManager.goTo(targetScene, {
+        showIntro: true,
+        focusDomain: 'webDevelopment'
+      });
     });
 
     this.gameManager.uiRoot.appendChild(overlay);
