@@ -227,7 +227,7 @@ export class ChallengeOverlay {
     list.className = 'ch-options-list';
     list.style.cssText = 'display:flex;flex-direction:column;gap:8px;margin-top:8px;';
 
-    for (const opt of ch.options || []) {
+    for (const opt of shuffle([...(ch.options || [])])) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'ui-btn';

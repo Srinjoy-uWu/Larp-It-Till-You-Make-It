@@ -24,6 +24,10 @@ import { registerLevel1 } from './scenes/level1/level1Bootstrap.js';
 import { registerLevel2 } from './scenes/level2/level2Bootstrap.js';
 
 function bootstrap() {
+  document.addEventListener('keydown', (e) => {
+    if (e.target.matches?.('input, textarea')) e.stopPropagation();
+  });
+
   const threeContainer = document.getElementById('three-root');
   const phaserContainer = document.getElementById('phaser-root');
   const uiRoot = document.getElementById('ui-root');
