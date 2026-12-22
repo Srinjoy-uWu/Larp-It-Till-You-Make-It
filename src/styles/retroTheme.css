@@ -1,13 +1,41 @@
-/* Cozy Outlined Retro Pixel-Art UI Theme (Inspired by user references)
-   Applies to Level 0, Level 1, Lab Rooms, and Level 2 — leaves Prologue 3D untouched. */
+/* Cozy Outlined Retro Pixel-Art UI Theme + Christmas Holiday Edition
+   Inspired by the user's attached GUI references (emerald headers, chunky
+   pixel buttons, horizontal stat bars, warm parchment frames & falling snow).
+   Leaves the realistic 3D Prologue (prologue.css) untouched. */
 
 .game-hud {
+  position: absolute;
   background: #f5ebd6 !important;
   color: #2b1b16 !important;
   border: 3px solid #3c261d !important;
   border-radius: 6px !important;
-  box-shadow: 0 4px 0 #2b1b16, inset 0 2px 0 rgba(255, 252, 244, 0.85) !important;
+  box-shadow: 0 4px 0 #2b1b16, inset 0 2px 0 rgba(255, 252, 244, 0.9) !important;
   backdrop-filter: none !important;
+  overflow: visible !important;
+}
+
+/* Twinkling Christmas fairy lights along HUD bottom edge */
+.xmas-lights {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -6px;
+  height: 8px;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, #ef4444 3px, transparent 3.5px),
+    radial-gradient(circle, #facc15 3px, transparent 3.5px),
+    radial-gradient(circle, #22c55e 3px, transparent 3.5px),
+    radial-gradient(circle, #38bdf8 3px, transparent 3.5px);
+  background-size: 96px 8px;
+  background-position: 0 0, 24px 0, 48px 0, 72px 0;
+  background-repeat: repeat-x;
+  animation: xmas-twinkle 1.6s infinite alternate ease-in-out;
+}
+
+@keyframes xmas-twinkle {
+  0% { opacity: 0.72; filter: brightness(0.95); }
+  100% { opacity: 1; filter: brightness(1.3); }
 }
 
 .hud-name {
@@ -22,28 +50,62 @@
   color: #6b4e3d !important;
 }
 
+/* Horizontal RPG stat bars (Ref 3) */
 .hud-stat {
-  padding: 2px 9px;
+  min-width: 94px !important;
+  padding: 3px 8px !important;
   background: #e6d7b9;
   border: 2px solid #3c261d;
-  border-radius: 4px;
+  border-radius: 5px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
+
+.hud-stat-top {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.hud-bar {
+  width: 100%;
+  height: 7px;
+  margin-top: 2px;
+  background: #2b1b16;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid #1f130f;
+}
+
+.hud-bar-fill {
+  height: 100%;
+  width: 0%;
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 999px;
+}
+
+.hud-bar-fill.is-aura { background: linear-gradient(90deg, #f59e0b, #fde047); }
+.hud-bar-fill.is-rep { background: linear-gradient(90deg, #7c3aed, #c084fc); }
+.hud-bar-fill.is-skill { background: linear-gradient(90deg, #0284c7, #38bdf8); }
 
 .hud-value.is-aura { color: #b45309 !important; }
 .hud-value.is-rep { color: #6d28d9 !important; }
 .hud-value.is-skill { color: #0369a1 !important; }
 
+/* Chunky tactile pixel buttons (Refs 1 & 2) */
 .game-hud .ui-btn,
 .ui-panel .ui-btn,
 .dialogue-box .ui-btn,
 .pause-card .ui-btn,
 .foundation-bar .ui-btn {
-  background: #efe4cb !important;
-  color: #2b1b16 !important;
-  border: 2px solid #3c261d !important;
-  box-shadow: 0 2px 0 #2b1b16 !important;
+  background: linear-gradient(180deg, #5cc489 0%, #3ca66b 100%) !important;
+  color: #102418 !important;
+  border: 2px solid #2b1b16 !important;
+  box-shadow: 0 3px 0 #2b1b16, inset 0 2px 0 rgba(255, 255, 255, 0.45) !important;
   font-family: var(--font-mono) !important;
-  font-weight: 700 !important;
+  font-weight: 800 !important;
+  border-radius: 5px !important;
 }
 
 .game-hud .ui-btn:hover,
@@ -51,7 +113,30 @@
 .dialogue-box .ui-btn:hover,
 .pause-card .ui-btn:hover,
 .foundation-bar .ui-btn:hover {
-  background: #fff8e6 !important;
+  background: linear-gradient(180deg, #72d59c 0%, #48ba79 100%) !important;
+  transform: translateY(-1px);
+}
+
+.game-hud .ui-btn:active,
+.ui-panel .ui-btn:active,
+.dialogue-box .ui-btn:active,
+.pause-card .ui-btn:active,
+.foundation-bar .ui-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #2b1b16 !important;
+}
+
+.game-hud .ui-btn.is-muted {
+  background: #d6c8ad !important;
+  color: #6b4e3d !important;
+}
+
+/* Festive Christmas primary/pause buttons */
+.ui-btn-xmas,
+.game-hud .ui-btn-danger,
+.pause-card .ui-btn-danger {
+  background: linear-gradient(180deg, #e05347 0%, #b92b27 100%) !important;
+  color: #fff8e8 !important;
 }
 
 .game-hud .ui-btn-primary,
@@ -59,7 +144,7 @@
 .dialogue-box .ui-btn-primary,
 .pause-card .ui-btn-primary,
 .foundation-bar .ui-btn-primary {
-  background: #e5a93c !important;
+  background: linear-gradient(180deg, #f8be49 0%, #d9881c 100%) !important;
   color: #2b1b16 !important;
 }
 
@@ -72,28 +157,30 @@
 }
 
 .foundation-tag {
-  color: #7c3f1c !important;
+  color: #b92b27 !important;
   font-weight: 800 !important;
 }
 
+/* Emerald-header parchment panels (Ref 1) */
 .ui-panel {
   background: #f5ebd6 !important;
   color: #2b1b16 !important;
   border: 3px solid #3c261d !important;
-  border-radius: 6px !important;
+  border-radius: 7px !important;
   box-shadow: 6px 6px 0 rgba(43, 27, 22, 0.85) !important;
   backdrop-filter: none !important;
 }
 
 .ui-panel-header {
-  background: #6b3d2b !important;
-  color: #fef3c7 !important;
+  background: linear-gradient(180deg, #3ea775 0%, #2b8259 100%) !important;
+  color: #fff8e8 !important;
   border-bottom: 3px solid #3c261d !important;
+  text-shadow: 0 2px 0 rgba(16, 36, 24, 0.5);
 }
 
 .ui-panel-header h2 {
   font-family: var(--font-mono) !important;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
 }
 
 .profile-grid > div,
@@ -139,7 +226,7 @@
 }
 
 .dialogue-speaker {
-  color: #9a3412 !important;
+  color: #b92b27 !important;
   font-family: var(--font-mono) !important;
 }
 
@@ -152,7 +239,7 @@
   background: #f5ebd6 !important;
   color: #2b1b16 !important;
   border: 3px solid #3c261d !important;
-  border-left-width: 6px !important;
+  border-left-width: 7px !important;
   box-shadow: 4px 4px 0 rgba(43, 27, 22, 0.78) !important;
 }
 
@@ -215,11 +302,11 @@
 
 .redemption-box {
   background: #fef3c7 !important;
-  border: 3px solid #92400e !important;
+  border: 3px solid #b92b27 !important;
 }
 
 .redemption-title {
-  color: #92400e !important;
+  color: #b92b27 !important;
 }
 
 .mission-tab {
@@ -231,4 +318,32 @@
 .mission-tab.is-active {
   background: #e5a93c !important;
   color: #2b1b16 !important;
+}
+
+/* Gentle falling Christmas pixel snow overlay (active outside 3D Prologue) */
+.xmas-snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 15;
+}
+
+.snowflake {
+  position: absolute;
+  top: -12px;
+  background: #fffdf5;
+  border: 1px solid rgba(203, 213, 225, 0.55);
+  border-radius: 1px;
+  opacity: 0.85;
+  animation: xmas-fall linear infinite;
+}
+
+@keyframes xmas-fall {
+  0% {
+    transform: translate3d(0, -10px, 0);
+  }
+  100% {
+    transform: translate3d(38px, 105vh, 0);
+  }
 }

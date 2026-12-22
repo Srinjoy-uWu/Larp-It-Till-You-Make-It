@@ -81,10 +81,38 @@ function bootstrap() {
   controlsHint.textContent = 'WASD / Arrows: Move · E: Interact · ESC: Pause';
   uiRoot.appendChild(controlsHint);
 
+  // Festive Christmas pixel snow overlay (active everywhere except realistic 3D Prologue)
+  const snowLayer = document.createElement('div');
+  snowLayer.className = 'xmas-snow is-hidden';
+  snowLayer.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 36; i += 1) {
+    const flake = document.createElement('span');
+    flake.className = 'snowflake';
+    const size = i % 3 === 0 ? 5 : 3;
+    flake.style.width = `${size}px`;
+    flake.style.height = `${size}px`;
+    flake.style.left = `${(i * 29) % 100}%`;
+    flake.style.animationDuration = `${7 + (i % 6) * 2.1}s`;
+    flake.style.animationDelay = `-${(i * 1.3) % 12}s`;
+    snowLayer.appendChild(flake);
+  }
+  uiRoot.appendChild(snowLayer);
+
+  // Start cozy looping Christmas music on first user gesture (safe for browser autoplay rules)
+  const unlockMusic = () => {
+    gameManager.audio?.startMusic();
+    window.removeEventListener('pointerdown', unlockMusic);
+    window.removeEventListener('keydown', unlockMusic);
+  };
+  window.addEventListener('pointerdown', unlockMusic, { once: true });
+  window.addEventListener('keydown', unlockMusic, { once: true });
+
   // Wire shared scene-driven UI events (Prologue, Level 0, Level 1, Level 2)
   gameManager.uiDialogueOpen = false;
   gameManager.events.on('ui:notify', ({ title, body, type, duration }) => {
-    gameManager.audio.playNotification();
+    if (type === 'success') gameManager.audio.playReward();
+    else if (type === 'error') gameManager.audio.playError();
+    else gameManager.audio.playNotification();
     notifications.show(body, { title, type, duration });
   });
 
@@ -197,6 +225,7 @@ function bootstrap() {
       sceneKey === 'level2-hub';
 
     hud.setVisible(!inPrologue && !inCreate);
+    snowLayer.classList.toggle('is-hidden', inPrologue);
     controlsHint.classList.toggle('is-hidden', !inPlayableCampus);
     if (inPrologue || inCreate) {
       closeAllPanels();
