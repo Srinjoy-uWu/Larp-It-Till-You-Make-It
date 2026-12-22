@@ -7,11 +7,16 @@ import { GameManager } from './core/GameManager.js';
 import { HUD } from './ui/HUD.js';
 import { ProfilePanel } from './ui/ProfilePanel.js';
 import { SkillPanel } from './ui/SkillPanel.js';
+import { AchievementsPanel } from './ui/AchievementsPanel.js';
+import { MapPanel } from './ui/MapPanel.js';
+import { MissionsPanel } from './ui/MissionsPanel.js';
 import { DialogueBox } from './ui/DialogueBox.js';
 import { NotificationManager } from './ui/NotificationManager.js';
 import { PauseMenu } from './ui/PauseMenu.js';
 import { createFoundationThreeScene } from './scenes/prologue/FoundationThreeScene.js';
-import { FoundationPhaserScene } from './scenes/level0/FoundationPhaserScene.js';
+import { CharacterCreationScene } from './scenes/level0/CharacterCreationScene.js';
+import { CampusScene } from './scenes/level0/CampusScene.js';
+import { BuildingInteriorScene } from './scenes/level0/BuildingInteriorScene.js';
 
 function bootstrap() {
   const threeContainer = document.getElementById('three-root');
@@ -28,117 +33,130 @@ function bootstrap() {
 
   // Shared UI components
   const notifications = new NotificationManager(uiRoot);
-  const profilePanel = new ProfilePanel(uiRoot, gameManager);
-  const skillPanel = new SkillPanel(uiRoot, gameManager);
   const dialogueBox = new DialogueBox(uiRoot);
+
+  const panels = {
+    profile: new ProfilePanel(uiRoot, gameManager),
+    skills: new SkillPanel(uiRoot, gameManager),
+    achievements: new AchievementsPanel(uiRoot, gameManager),
+    map: new MapPanel(uiRoot, gameManager),
+    missions: new MissionsPanel(uiRoot, gameManager)
+  };
+
+  const closeAllPanels = () => {
+    for (const panel of Object.values(panels)) {
+      panel.hide();
+    }
+  };
+
+  const openPanel = (name) => {
+    const target = panels[name];
+    if (!target) return;
+    const wasOpen = target.isOpen;
+    closeAllPanels();
+    if (!wasOpen) target.show();
+  };
+
   new PauseMenu(uiRoot, gameManager, {
     onNotify: (msg, opts) => notifications.show(msg, opts)
   });
 
   const hud = new HUD(uiRoot, gameManager, {
-    onTogglePanel: (panelName) => {
-      if (panelName === 'profile') {
-        skillPanel.hide();
-        profilePanel.toggle();
-      } else if (panelName === 'skills') {
-        profilePanel.hide();
-        skillPanel.toggle();
-      }
-    },
+    onTogglePanel: (panelName) => openPanel(panelName),
     onTogglePause: () => gameManager.togglePause()
   });
 
+  // Controls hint strip for Phaser gameplay scenes
+  const controlsHint = document.createElement('div');
+  controlsHint.className = 'controls-hint is-hidden';
+  controlsHint.textContent = 'WASD / Arrows: Move · E: Interact · ESC: Pause';
+  uiRoot.appendChild(controlsHint);
+
+  // Wire scene-driven UI events
+  gameManager.uiDialogueOpen = false;
+  gameManager.events.on('ui:notify', ({ title, body, type, duration }) => {
+    notifications.show(body, { title, type, duration });
+  });
+
+  gameManager.events.on('ui:dialogue', ({ speaker, text, choices }) => {
+    gameManager.uiDialogueOpen = true;
+    dialogueBox.show({
+      speaker,
+      text,
+      choices,
+      onContinue: () => {
+        gameManager.uiDialogueOpen = false;
+      }
+    });
+  });
+
   gameManager.events.on('input:escape', () => {
-    if (profilePanel.isOpen || skillPanel.isOpen) {
-      profilePanel.hide();
-      skillPanel.hide();
+    if (gameManager.uiDialogueOpen) {
+      dialogueBox.hide();
+      gameManager.uiDialogueOpen = false;
+      return;
+    }
+    const anyOpen = Object.values(panels).some((p) => p.isOpen);
+    if (anyOpen) {
+      closeAllPanels();
       return;
     }
     gameManager.togglePause();
   });
 
-  // Register foundation probe scenes
+  gameManager.events.on('scene:changed', ({ sceneKey }) => {
+    const inCreate = sceneKey === 'level0-create';
+    const inPlayableCampus = sceneKey === 'level0-campus' || sceneKey === 'level0-interior';
+    hud.setVisible(!inCreate);
+    controlsHint.classList.toggle('is-hidden', !inPlayableCampus);
+    if (inCreate) {
+      closeAllPanels();
+      dialogueBox.hide();
+      gameManager.uiDialogueOpen = false;
+    }
+  });
+
+  gameManager.events.on('game:reset', () => {
+    closeAllPanels();
+    dialogueBox.hide();
+    gameManager.uiDialogueOpen = false;
+    gameManager.setPaused(false);
+    gameManager.scenes.goTo('level0-create');
+  });
+
+  // Register scenes
   gameManager.scenes.register('foundation-three', {
     engine: GAME_CONFIG.engines.THREE,
     levelId: -1,
     create: createFoundationThreeScene
   });
 
-  gameManager.scenes.register('foundation-phaser', {
+  gameManager.scenes.register('level0-create', {
     engine: GAME_CONFIG.engines.PHASER,
     levelId: 0,
-    sceneClass: FoundationPhaserScene
+    sceneClass: CharacterCreationScene
   });
 
-  // Temporary Foundation verification bar (replaced once Prologue + Level 0 are wired)
-  const bar = document.createElement('div');
-  bar.className = 'foundation-bar';
-  bar.innerHTML = `
-    <span class="foundation-tag">STAGE A FOUNDATION</span>
-    <button type="button" class="ui-btn ui-btn-sm ui-btn-primary" data-cmd="three">Three.js (Prologue)</button>
-    <button type="button" class="ui-btn ui-btn-sm ui-btn-primary" data-cmd="phaser">Phaser 3 (Level 0+)</button>
-    <button type="button" class="ui-btn ui-btn-sm" data-cmd="aura">+5 Aura</button>
-    <button type="button" class="ui-btn ui-btn-sm" data-cmd="skill">+10 HTML</button>
-    <button type="button" class="ui-btn ui-btn-sm" data-cmd="rep">+5 Rep</button>
-    <button type="button" class="ui-btn ui-btn-sm" data-cmd="dialogue">Test Dialogue</button>
-    <button type="button" class="ui-btn ui-btn-sm" data-cmd="save">Save</button>
-  `;
-
-  bar.addEventListener('click', (event) => {
-    const btn = event.target.closest('button[data-cmd]');
-    if (!btn) return;
-    const cmd = btn.dataset.cmd;
-
-    if (cmd === 'three') {
-      gameManager.scenes.goTo('foundation-three');
-    } else if (cmd === 'phaser') {
-      gameManager.scenes.goTo('foundation-phaser');
-    } else if (cmd === 'aura') {
-      gameManager.aura.add(5, 'Foundation test');
-      notifications.show('+5 Aura added to shared state.', { type: 'warning', title: 'Aura' });
-    } else if (cmd === 'skill') {
-      gameManager.skills.addSkill('webDevelopment', 'html', 10, 'Foundation test');
-      notifications.show('+10 HTML skill added (overallSkill recalculated).', {
-        type: 'info',
-        title: 'Skill'
-      });
-    } else if (cmd === 'rep') {
-      gameManager.reputation.add(5, 'Foundation test');
-      notifications.show(
-        `+5 Reputation (${gameManager.reputation.getTierLabel()}).`,
-        { type: 'success', title: 'Reputation' }
-      );
-    } else if (cmd === 'dialogue') {
-      dialogueBox.show({
-        speaker: 'System',
-        text: 'Shared DialogueBox is ready. Prologue and Level 0 scenes can call it cleanly.',
-        choices: [
-          {
-            label: 'Nice, let us build!',
-            onSelect: () => notifications.show('Dialogue choice triggered.', { type: 'success' })
-          },
-          {
-            label: 'Close',
-            onSelect: () => {}
-          }
-        ]
-      });
-    } else if (cmd === 'save') {
-      const res = gameManager.saveGame();
-      notifications.show(
-        res.ok ? 'Saved player state to LocalStorage.' : `Save failed: ${res.error}`,
-        { type: res.ok ? 'success' : 'error', title: 'SaveSystem' }
-      );
-    }
+  gameManager.scenes.register('level0-campus', {
+    engine: GAME_CONFIG.engines.PHASER,
+    levelId: 0,
+    sceneClass: CampusScene
   });
 
-  uiRoot.appendChild(bar);
-  hud.setVisible(true);
+  gameManager.scenes.register('level0-interior', {
+    engine: GAME_CONFIG.engines.PHASER,
+    levelId: 0,
+    sceneClass: BuildingInteriorScene
+  });
 
-  // Start on the Three.js probe scene
-  gameManager.scenes.goTo('foundation-three', {}, { fade: false });
+  // Start Level 0 directly (skip character creation if already saved)
+  const player = gameManager.player.getState();
+  if (player.meta.characterCreated && player.name && player.age >= GAME_CONFIG.minPlayerAge) {
+    gameManager.scenes.goTo('level0-campus', { showIntro: false }, { fade: false });
+  } else {
+    gameManager.scenes.goTo('level0-create', {}, { fade: false });
+  }
 
-  // Expose for quick console inspection during development
   window.__GAME__ = gameManager;
 }
 
