@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { ensurePixelTextures, createCharacterTexture } from './pixelTextures.js';
+import { Player } from '../../characters/Player.js';
 
 const THEME_COLORS = {
   webdev: { floor: 0x162436, wall: 0x0f4c75, accent: 0x38bdf8 },
@@ -107,10 +108,17 @@ export class BuildingInteriorScene extends Phaser.Scene {
         .setOrigin(0.5);
     }
 
-    // Player
-    this.player = this.physics.add.sprite(this.exitZone.x, this.exitZone.y - 54, 'char_player').setScale(1.7);
+    // Player via reusable Player controller
+    this.playerController = new Player(this, {
+      x: this.exitZone.x,
+      y: this.exitZone.y - 54,
+      textureBaseKey: 'char_player',
+      name: this.gameManager.player.getState().name || 'You',
+      scale: 1.7,
+      speed: 210
+    });
+    this.player = this.playerController.sprite;
     this.physics.world.setBounds(left + 20, top + 104, roomW - 40, roomH - 120);
-    this.player.setCollideWorldBounds(true);
 
     this.promptText = this.add
       .text(0, 0, '', {
@@ -123,14 +131,6 @@ export class BuildingInteriorScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setVisible(false);
 
-    this.cursors = this.input.keyboard.createCursorKeys();
-    this.wasd = this.input.keyboard.addKeys({
-      up: Phaser.Input.Keyboard.KeyCodes.W,
-      down: Phaser.Input.Keyboard.KeyCodes.S,
-      left: Phaser.Input.Keyboard.KeyCodes.A,
-      right: Phaser.Input.Keyboard.KeyCodes.D
-    });
-
     this.interactJustPressed = false;
     this.input.keyboard.on('keydown-E', () => {
       this.interactJustPressed = true;
@@ -139,27 +139,16 @@ export class BuildingInteriorScene extends Phaser.Scene {
     this.lineIndex = 0;
   }
 
-  update() {
+  update(_time, delta) {
     if (!this.player?.body) return;
 
     if (this.gameManager.isPaused || this.gameManager.uiDialogueOpen) {
-      this.player.body.setVelocity(0, 0);
+      this.playerController.stop();
       this.interactJustPressed = false;
       return;
     }
 
-    const speed = 210;
-    let vx = 0;
-    let vy = 0;
-    if (this.cursors.left.isDown || this.wasd.left.isDown) vx -= speed;
-    if (this.cursors.right.isDown || this.wasd.right.isDown) vx += speed;
-    if (this.cursors.up.isDown || this.wasd.up.isDown) vy -= speed;
-    if (this.cursors.down.isDown || this.wasd.down.isDown) vy += speed;
-    if (vx !== 0 && vy !== 0) {
-      vx *= 0.7071;
-      vy *= 0.7071;
-    }
-    this.player.body.setVelocity(vx, vy);
+    this.playerController.update(delta);
 
     const distExit = Phaser.Math.Distance.Between(
       this.player.x,
@@ -178,6 +167,7 @@ export class BuildingInteriorScene extends Phaser.Scene {
       this.promptText.setText('Press E to return to Campus').setPosition(this.exitZone.x, this.exitZone.y - 34).setVisible(true);
       if (this.interactJustPressed) {
         this.interactJustPressed = false;
+        this.gameManager.audio.playDoor();
         this.sceneManager.goTo('level0-campus', { returnPos: this.returnPos });
       }
     } else if (this.building?.interiorNpc && distNpc < 92) {
