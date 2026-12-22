@@ -20,6 +20,7 @@ import { CharacterCreationScene } from './scenes/level0/CharacterCreationScene.j
 import { CampusScene } from './scenes/level0/CampusScene.js';
 import { BuildingInteriorScene } from './scenes/level0/BuildingInteriorScene.js';
 import { registerLevel1 } from './scenes/level1/level1Bootstrap.js';
+import { registerLevel2 } from './scenes/level2/level2Bootstrap.js';
 
 function bootstrap() {
   const threeContainer = document.getElementById('three-root');
@@ -128,7 +129,7 @@ function bootstrap() {
     gameManager.togglePause();
   });
 
-  // Compact dev switcher bar (Prologue -> Character Creation -> Unified Campus)
+  // Compact dev switcher bar (Prologue -> Character Creation -> Unified Campus -> National L2)
   const bar = document.createElement('div');
   bar.className = 'foundation-bar';
   bar.innerHTML = `
@@ -136,6 +137,7 @@ function bootstrap() {
     <button type="button" class="ui-btn ui-btn-sm" data-cmd="prologue">Prologue (3D)</button>
     <button type="button" class="ui-btn ui-btn-sm" data-cmd="create">Character</button>
     <button type="button" class="ui-btn ui-btn-sm ui-btn-primary" data-cmd="campus">Campus</button>
+    <button type="button" class="ui-btn ui-btn-sm" data-cmd="level2">National (L2)</button>
     <button type="button" class="ui-btn ui-btn-sm" data-cmd="save">Save</button>
   `;
 
@@ -147,7 +149,9 @@ function bootstrap() {
       'level0-campus': 'campus',
       'level0-interior': 'campus',
       'level1-campus': 'campus',
-      'level1-competition': 'campus'
+      'level1-competition': 'campus',
+      'level2-hub': 'level2',
+      'finale-aura-farmer': 'level2'
     };
     const activeCmd = map[sceneKey];
     if (activeCmd) {
@@ -167,6 +171,8 @@ function bootstrap() {
       gameManager.scenes.goTo('level0-create');
     } else if (cmd === 'campus') {
       gameManager.scenes.goTo('level1-campus');
+    } else if (cmd === 'level2') {
+      gameManager.scenes.goTo('level2-hub');
     } else if (cmd === 'save') {
       const res = gameManager.saveGame();
       notifications.show(
@@ -185,7 +191,8 @@ function bootstrap() {
     const inPlayableCampus =
       sceneKey === 'level0-campus' ||
       sceneKey === 'level0-interior' ||
-      sceneKey === 'level1-campus';
+      sceneKey === 'level1-campus' ||
+      sceneKey === 'level2-hub';
 
     hud.setVisible(!inPrologue && !inCreate);
     controlsHint.classList.toggle('is-hidden', !inPlayableCampus);
@@ -248,6 +255,9 @@ function bootstrap() {
     openPanel,
     isAnyPanelOpen
   });
+
+  // Register Level 2 — National Level & AURA FARMER Finale
+  registerLevel2(gameManager);
 
   // Launch into Developer A's 3D Prologue main menu (offers Continue if saved;
   // Dev Switcher lets both developers jump straight to Level 0 or Level 1).

@@ -254,13 +254,25 @@ export class CollegeCompetitionScene extends Phaser.Scene {
           ? 'You walked in pretending and walked out with real skills, real projects, and the College Legend trophy. Level 2 — National Level is now unlocked!'
           : 'Strong effort! Build more skills or ship another project on campus, then rematch for #1.'
       ],
-      choices: [
-        {
-          label: 'Return to Campus',
-          primary: true,
-          onSelect: () => this.sceneManager.goTo('level1-campus', { returningFromCompetition: true })
-        }
-      ]
+      choices: won
+        ? [
+            {
+              label: 'Enter Level 2 — National Level ▸',
+              primary: true,
+              onSelect: () => this.sceneManager.goTo('level2-hub')
+            },
+            {
+              label: 'Return to Campus',
+              onSelect: () => this.sceneManager.goTo('level1-campus', { returningFromCompetition: true })
+            }
+          ]
+        : [
+            {
+              label: 'Return to Campus',
+              primary: true,
+              onSelect: () => this.sceneManager.goTo('level1-campus', { returningFromCompetition: true })
+            }
+          ]
     });
   }
 
