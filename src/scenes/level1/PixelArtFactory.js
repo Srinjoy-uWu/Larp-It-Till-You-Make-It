@@ -136,70 +136,111 @@ function drawBuildingBase(ctx, w, h, opts) {
 export function ensureLevel1Textures(scene) {
   // ── Ground tiles (32×32) ───────────────────────────────────────
   ensureTexture(scene, 'l1-grass-a', 32, 32, (ctx) => {
-    px(ctx, 0, 0, 32, 32, '#4c8f4b');
-    px(ctx, 4, 6, 2, 4, '#5ba657');
-    px(ctx, 6, 8, 2, 2, '#5ba657');
-    px(ctx, 20, 18, 2, 4, '#3e783e');
-    px(ctx, 14, 26, 2, 3, '#5ba657');
-    px(ctx, 26, 4, 2, 2, '#62b35d');
+    px(ctx, 0, 0, 32, 32, '#82a15b');
+    px(ctx, 4, 6, 2, 4, '#94b56a');
+    px(ctx, 6, 8, 2, 2, '#94b56a');
+    px(ctx, 20, 18, 2, 4, '#6a8748');
+    px(ctx, 14, 26, 2, 3, '#94b56a');
+    px(ctx, 26, 4, 2, 2, '#a3c278');
   });
 
   ensureTexture(scene, 'l1-grass-b', 32, 32, (ctx) => {
-    px(ctx, 0, 0, 32, 32, '#478747');
-    px(ctx, 8, 10, 2, 2, '#f8fafc');
-    px(ctx, 9, 11, 2, 2, '#facc15');
-    px(ctx, 24, 22, 2, 2, '#f472b6');
+    px(ctx, 0, 0, 32, 32, '#7d9e58');
+    px(ctx, 8, 10, 2, 2, '#f5f0dc');
+    px(ctx, 9, 11, 2, 2, '#eab308');
+    px(ctx, 24, 22, 2, 2, '#c084fc');
     px(ctx, 25, 23, 1, 1, '#fef08a');
-    px(ctx, 2, 24, 3, 2, '#3d743d');
-    px(ctx, 18, 6, 2, 4, '#59a455');
+    px(ctx, 2, 24, 3, 2, '#648344');
+    px(ctx, 18, 6, 2, 4, '#90b068');
   });
 
   ensureTexture(scene, 'l1-path', 32, 32, (ctx) => {
-    px(ctx, 0, 0, 32, 32, '#c8b89b');
-    px(ctx, 0, 0, 15, 15, '#d6c7ac');
-    px(ctx, 17, 0, 15, 15, '#cbb99a');
-    px(ctx, 0, 17, 15, 15, '#cbb99a');
-    px(ctx, 17, 17, 15, 15, '#d9cbb2');
-    px(ctx, 1, 1, 13, 1, 'rgba(255,255,255,0.28)');
-    px(ctx, 18, 18, 13, 1, 'rgba(255,255,255,0.28)');
-    px(ctx, 15, 0, 2, 32, '#9e8f75');
-    px(ctx, 0, 15, 32, 2, '#9e8f75');
+    // Warm cream sandstone university walkway (Refs 1 & 5)
+    px(ctx, 0, 0, 32, 32, '#cbbda0');
+    px(ctx, 0, 0, 15, 15, '#dbd0b7');
+    px(ctx, 17, 0, 15, 15, '#d2c5ab');
+    px(ctx, 0, 17, 15, 15, '#d2c5ab');
+    px(ctx, 17, 17, 15, 15, '#dfd4bc');
+    px(ctx, 1, 1, 13, 1, 'rgba(255,252,240,0.45)');
+    px(ctx, 18, 18, 13, 1, 'rgba(255,252,240,0.45)');
+    px(ctx, 15, 0, 2, 32, '#9c8e73');
+    px(ctx, 0, 15, 32, 2, '#9c8e73');
   });
 
   ensureTexture(scene, 'l1-plaza', 32, 32, (ctx) => {
-    px(ctx, 0, 0, 32, 32, '#cbd5e1');
-    px(ctx, 1, 1, 14, 14, '#e2e8f0');
-    px(ctx, 17, 1, 14, 14, '#d8e1ec');
-    px(ctx, 1, 17, 14, 14, '#d8e1ec');
-    px(ctx, 17, 17, 14, 14, '#e2e8f0');
-    px(ctx, 15, 0, 2, 32, '#94a3b8');
-    px(ctx, 0, 15, 32, 2, '#94a3b8');
+    // Warm limestone courtyard plaza (Refs 1 & 5)
+    px(ctx, 0, 0, 32, 32, '#bfb6a4');
+    px(ctx, 1, 1, 14, 14, '#ddd6c7');
+    px(ctx, 17, 1, 14, 14, '#d3cbb9');
+    px(ctx, 1, 17, 14, 14, '#d3cbb9');
+    px(ctx, 17, 17, 14, 14, '#e3dccd');
+    px(ctx, 15, 0, 2, 32, '#928876');
+    px(ctx, 0, 15, 32, 2, '#928876');
   });
 
   ensureTexture(scene, 'l1-track', 32, 32, (ctx) => {
-    px(ctx, 0, 0, 32, 32, '#b94a3b');
-    px(ctx, 0, 0, 32, 2, '#f8fafc');
+    px(ctx, 0, 0, 32, 32, '#a9483a');
+    px(ctx, 0, 0, 32, 2, '#f5f0dc');
     px(ctx, 0, 30, 32, 2, 'rgba(255,255,255,0.3)');
-    px(ctx, 6, 12, 2, 2, '#9f3d30');
-    px(ctx, 22, 20, 2, 2, '#d15a4a');
+    px(ctx, 6, 12, 2, 2, '#8d3a2e');
+    px(ctx, 22, 20, 2, 2, '#c75948');
   });
 
-  // ── Props ──────────────────────────────────────────────────────
-  ensureTexture(scene, 'l1-tree', 48, 64, (ctx) => {
-    // Shadow
-    px(ctx, 8, 52, 32, 10, 'rgba(15, 23, 42, 0.3)');
-    // Trunk
-    px(ctx, 20, 36, 8, 22, '#6b4226');
-    px(ctx, 22, 36, 2, 22, '#8b5a34');
-    // Layered canopy
-    px(ctx, 8, 20, 32, 20, '#27592c');
-    px(ctx, 4, 24, 40, 14, '#2f6d34');
-    px(ctx, 10, 10, 28, 20, '#3a823f');
-    px(ctx, 14, 6, 20, 12, '#4ba04e');
-    px(ctx, 18, 8, 10, 6, '#65be64');
-    // Little highlight blossoms
-    px(ctx, 12, 22, 3, 3, '#86efac');
-    px(ctx, 30, 16, 3, 3, '#86efac');
+  // ── Props (Autumn University Palette — Refs 1, 2, 5) ───────────
+  const drawRoundTree = (key, dark, mid, light, hi, accent) => {
+    ensureTexture(scene, key, 48, 64, (ctx) => {
+      px(ctx, 8, 52, 32, 10, 'rgba(28, 18, 12, 0.32)');
+      // Outlined trunk
+      px(ctx, 19, 36, 10, 22, '#2d1c14');
+      px(ctx, 20, 36, 8, 21, '#6b4226');
+      px(ctx, 22, 36, 2, 21, '#8c5a37');
+      // Crisp dark-outlined rounded canopy
+      px(ctx, 6, 18, 36, 22, '#261c14');
+      px(ctx, 8, 20, 32, 18, dark);
+      px(ctx, 4, 24, 40, 12, '#261c14');
+      px(ctx, 6, 24, 36, 12, mid);
+      px(ctx, 10, 10, 28, 20, mid);
+      px(ctx, 12, 6, 24, 14, light);
+      px(ctx, 16, 8, 12, 8, hi);
+      px(ctx, 12, 22, 3, 3, accent);
+      px(ctx, 30, 16, 3, 3, accent);
+      px(ctx, 20, 26, 3, 3, hi);
+    });
+  };
+
+  drawRoundTree('l1-tree', '#3b5c2d', '#547f3b', '#76a44e', '#99c469', '#d4e99a');
+  drawRoundTree('l1-tree-autumn', '#7f2d14', '#b44a1c', '#dc6c27', '#f3983e', '#fde68a');
+  drawRoundTree('l1-tree-gold', '#855814', '#b9821a', '#e2ad2e', '#f7cf54', '#fef9c3');
+
+  // Conifer pine tree (Ref 1 & 5)
+  ensureTexture(scene, 'l1-tree-pine', 44, 68, (ctx) => {
+    px(ctx, 10, 56, 24, 8, 'rgba(28, 18, 12, 0.3)');
+    px(ctx, 18, 44, 8, 16, '#3d2518');
+    px(ctx, 6, 34, 32, 12, '#1d3b2b');
+    px(ctx, 8, 32, 28, 12, '#26533b');
+    px(ctx, 10, 22, 24, 12, '#2d6346');
+    px(ctx, 12, 12, 20, 12, '#3a7a56');
+    px(ctx, 16, 4, 12, 10, '#4f996e');
+    px(ctx, 18, 6, 6, 4, '#6fb88a');
+  });
+
+  // Trimmed dark-green hedge & purple flower bush (Ref 5)
+  ensureTexture(scene, 'l1-hedge', 36, 24, (ctx) => {
+    px(ctx, 2, 16, 32, 6, 'rgba(28,18,12,0.28)');
+    px(ctx, 2, 4, 32, 16, '#1f331c');
+    px(ctx, 4, 6, 28, 12, '#365b2d');
+    px(ctx, 6, 6, 24, 6, '#4f7c3c');
+    px(ctx, 8, 8, 8, 3, '#71a355');
+  });
+
+  ensureTexture(scene, 'l1-flowers', 32, 24, (ctx) => {
+    px(ctx, 2, 16, 28, 6, 'rgba(28,18,12,0.22)');
+    px(ctx, 4, 8, 24, 10, '#365b2d');
+    px(ctx, 6, 6, 20, 8, '#4f7c3c');
+    px(ctx, 8, 8, 4, 4, '#a855f7');
+    px(ctx, 16, 6, 4, 4, '#c084fc');
+    px(ctx, 22, 10, 4, 4, '#e879f9');
+    px(ctx, 12, 12, 4, 3, '#d8b4fe');
   });
 
   ensureTexture(scene, 'l1-lamp', 16, 48, (ctx) => {

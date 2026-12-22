@@ -242,12 +242,24 @@ export class Level1CampusScene extends Phaser.Scene {
     });
     fountain.setData('label', 'Fountain');
 
-    // Trees
-    CAMPUS_TREES.forEach((t) => {
-      this.add.image(t.x, t.y, 'l1-tree').setDepth(t.y + 20);
+    // Autumn foliage trees, pines & purple flower beds (Refs 1 & 5)
+    const treeKeys = ['l1-tree', 'l1-tree-autumn', 'l1-tree-gold', 'l1-tree-pine'];
+    CAMPUS_TREES.forEach((t, idx) => {
+      const texKey = treeKeys[idx % treeKeys.length];
+      this.add.image(t.x, t.y, texKey).setDepth(t.y + 20);
       const col = this.add.zone(t.x, t.y + 20, 26, 20);
       this.physics.add.existing(col, true);
       this.colliders.add(col);
+    });
+
+    // Decorative trimmed hedges & purple flower beds around plaza
+    const hedgeSpots = [
+      [980, 695], [1260, 695], [980, 895], [1260, 895],
+      [1010, 420], [1230, 420], [640, 725], [1600, 725]
+    ];
+    hedgeSpots.forEach(([hx, hy], idx) => {
+      const key = idx % 2 === 0 ? 'l1-flowers' : 'l1-hedge';
+      this.add.image(hx, hy, key).setDepth(hy + 4);
     });
 
     // Warm streetlamps with soft glow halos

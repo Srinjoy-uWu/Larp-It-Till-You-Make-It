@@ -2,6 +2,7 @@ import './styles/main.css';
 import './styles/prologue.css';
 import './styles/game.css';
 import './styles/level1.css';
+import './styles/retroTheme.css';
 
 import { GAME_CONFIG } from './config/gameConfig.js';
 import { GameManager } from './core/GameManager.js';

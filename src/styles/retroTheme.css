@@ -1,0 +1,234 @@
+/* Cozy Outlined Retro Pixel-Art UI Theme (Inspired by user references)
+   Applies to Level 0, Level 1, Lab Rooms, and Level 2 — leaves Prologue 3D untouched. */
+
+.game-hud {
+  background: #f5ebd6 !important;
+  color: #2b1b16 !important;
+  border: 3px solid #3c261d !important;
+  border-radius: 6px !important;
+  box-shadow: 0 4px 0 #2b1b16, inset 0 2px 0 rgba(255, 252, 244, 0.85) !important;
+  backdrop-filter: none !important;
+}
+
+.hud-name {
+  font-family: var(--font-mono) !important;
+  font-weight: 800 !important;
+  color: #2b1b16 !important;
+}
+
+.hud-level,
+.hud-label {
+  font-family: var(--font-mono) !important;
+  color: #6b4e3d !important;
+}
+
+.hud-stat {
+  padding: 2px 9px;
+  background: #e6d7b9;
+  border: 2px solid #3c261d;
+  border-radius: 4px;
+}
+
+.hud-value.is-aura { color: #b45309 !important; }
+.hud-value.is-rep { color: #6d28d9 !important; }
+.hud-value.is-skill { color: #0369a1 !important; }
+
+.game-hud .ui-btn,
+.ui-panel .ui-btn,
+.dialogue-box .ui-btn,
+.pause-card .ui-btn,
+.foundation-bar .ui-btn {
+  background: #efe4cb !important;
+  color: #2b1b16 !important;
+  border: 2px solid #3c261d !important;
+  box-shadow: 0 2px 0 #2b1b16 !important;
+  font-family: var(--font-mono) !important;
+  font-weight: 700 !important;
+}
+
+.game-hud .ui-btn:hover,
+.ui-panel .ui-btn:hover,
+.dialogue-box .ui-btn:hover,
+.pause-card .ui-btn:hover,
+.foundation-bar .ui-btn:hover {
+  background: #fff8e6 !important;
+}
+
+.game-hud .ui-btn-primary,
+.ui-panel .ui-btn-primary,
+.dialogue-box .ui-btn-primary,
+.pause-card .ui-btn-primary,
+.foundation-bar .ui-btn-primary {
+  background: #e5a93c !important;
+  color: #2b1b16 !important;
+}
+
+.foundation-bar {
+  background: #f5ebd6 !important;
+  border: 3px solid #3c261d !important;
+  border-radius: 6px !important;
+  box-shadow: 0 4px 0 #2b1b16 !important;
+  backdrop-filter: none !important;
+}
+
+.foundation-tag {
+  color: #7c3f1c !important;
+  font-weight: 800 !important;
+}
+
+.ui-panel {
+  background: #f5ebd6 !important;
+  color: #2b1b16 !important;
+  border: 3px solid #3c261d !important;
+  border-radius: 6px !important;
+  box-shadow: 6px 6px 0 rgba(43, 27, 22, 0.85) !important;
+  backdrop-filter: none !important;
+}
+
+.ui-panel-header {
+  background: #6b3d2b !important;
+  color: #fef3c7 !important;
+  border-bottom: 3px solid #3c261d !important;
+}
+
+.ui-panel-header h2 {
+  font-family: var(--font-mono) !important;
+  letter-spacing: 0.04em;
+}
+
+.profile-grid > div,
+.skill-domain-card,
+.list-card,
+.mission-item,
+.finale-box,
+.char-stats-preview > div {
+  background: #fff8e8 !important;
+  border: 2px solid #3c261d !important;
+  color: #2b1b16 !important;
+  box-shadow: 2px 2px 0 rgba(43, 27, 22, 0.25) !important;
+}
+
+.profile-grid dt,
+.panel-summary,
+.list-card p,
+.map-legend,
+.skill-val,
+.mission-item-meta,
+.mission-item-skills,
+.finale-check {
+  color: #6b4e3d !important;
+}
+
+.finale-box-title,
+.mission-item-head strong,
+.skill-name {
+  color: #2b1b16 !important;
+}
+
+.finale-check.is-ok {
+  color: #166534 !important;
+  font-weight: 700;
+}
+
+.dialogue-box {
+  background: #f5ebd6 !important;
+  color: #2b1b16 !important;
+  border: 4px solid #3c261d !important;
+  border-radius: 8px !important;
+  box-shadow: 6px 6px 0 rgba(43, 27, 22, 0.85) !important;
+}
+
+.dialogue-speaker {
+  color: #9a3412 !important;
+  font-family: var(--font-mono) !important;
+}
+
+.dialogue-text {
+  color: #2b1b16 !important;
+  font-weight: 600 !important;
+}
+
+.notification-toast {
+  background: #f5ebd6 !important;
+  color: #2b1b16 !important;
+  border: 3px solid #3c261d !important;
+  border-left-width: 6px !important;
+  box-shadow: 4px 4px 0 rgba(43, 27, 22, 0.78) !important;
+}
+
+.notification-body {
+  color: #2b1b16 !important;
+  font-weight: 600 !important;
+}
+
+.pause-card,
+.pixel-card,
+.challenge-card {
+  background: #f5ebd6 !important;
+  color: #2b1b16 !important;
+  border: 4px solid #3c261d !important;
+  box-shadow: 8px 8px 0 rgba(43, 27, 22, 0.88) !important;
+}
+
+.challenge-header,
+.challenge-footer {
+  border-color: rgba(60, 38, 29, 0.25) !important;
+}
+
+.challenge-header h2,
+.challenge-prompt,
+.pause-card h2,
+.char-create-card h1 {
+  color: #2b1b16 !important;
+}
+
+.challenge-lesson {
+  background: #efe4cb !important;
+  border: 2px solid #3c261d !important;
+  color: #2b1b16 !important;
+}
+
+.pause-subtitle,
+.pixel-sub,
+.char-field label {
+  color: #6b4e3d !important;
+}
+
+.char-field input {
+  background: #fff8e8 !important;
+  border: 2px solid #3c261d !important;
+  color: #2b1b16 !important;
+}
+
+.controls-hint,
+.waypoint-pill {
+  background: #f5ebd6 !important;
+  color: #2b1b16 !important;
+  border: 2px solid #3c261d !important;
+  box-shadow: 3px 3px 0 rgba(43, 27, 22, 0.75) !important;
+  font-weight: 700 !important;
+}
+
+.wp-pill-clear {
+  color: #6b4e3d !important;
+}
+
+.redemption-box {
+  background: #fef3c7 !important;
+  border: 3px solid #92400e !important;
+}
+
+.redemption-title {
+  color: #92400e !important;
+}
+
+.mission-tab {
+  background: #efe4cb !important;
+  color: #2b1b16 !important;
+  border: 2px solid #3c261d !important;
+}
+
+.mission-tab.is-active {
+  background: #e5a93c !important;
+  color: #2b1b16 !important;
+}

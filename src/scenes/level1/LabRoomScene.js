@@ -6,8 +6,8 @@ import { LEVEL1_MISSIONS } from '../../data/level1/missions.js';
 
 const LAB_THEMES = {
   computer_lab: {
-    floor: 0x101c2d,
-    wall: 0x0f3b5c,
+    floor: 0xbec5cc,
+    wall: 0x7c342b,
     accent: 0x38bdf8,
     accentHex: '#38bdf8',
     domainId: 'webDevelopment',
@@ -15,8 +15,8 @@ const LAB_THEMES = {
     subtitle: 'Nobody teaches you here. Sit down, read the brief, and build the skill yourself.'
   },
   webdev_club: {
-    floor: 0x132234,
-    wall: 0x0c4a6e,
+    floor: 0x8f6b4b,
+    wall: 0x6b2f26,
     accent: 0x38bdf8,
     accentHex: '#38bdf8',
     domainId: 'webDevelopment',
@@ -24,8 +24,8 @@ const LAB_THEMES = {
     subtitle: 'Practice HTML, CSS, JavaScript, DOM, Responsive Design & Git solo.'
   },
   robotics_club: {
-    floor: 0x241914,
-    wall: 0x7c2d12,
+    floor: 0x9b8e7e,
+    wall: 0x743628,
     accent: 0xfb923c,
     accentHex: '#fb923c',
     domainId: 'robotics',
@@ -33,8 +33,8 @@ const LAB_THEMES = {
     subtitle: 'Wire circuits, calibrate sensors, and grind Arduino fundamentals.'
   },
   cyber_club: {
-    floor: 0x151226,
-    wall: 0x312e81,
+    floor: 0x4b4e5e,
+    wall: 0x3f2d47,
     accent: 0xa78bfa,
     accentHex: '#a78bfa',
     domainId: 'cybersecurity',
@@ -42,8 +42,8 @@ const LAB_THEMES = {
     subtitle: 'Harden passwords, trace packets, and master Linux commands.'
   },
   gym: {
-    floor: 0x14241c,
-    wall: 0x14532d,
+    floor: 0xc28a4f,
+    wall: 0x7c342b,
     accent: 0x4ade80,
     accentHex: '#4ade80',
     domainId: 'fitness',
@@ -51,8 +51,8 @@ const LAB_THEMES = {
     subtitle: 'Build real strength, stamina, mobility, and consistency.'
   },
   library: {
-    floor: 0x231d16,
-    wall: 0x3b2f24,
+    floor: 0x855a3b,
+    wall: 0x6c2e25,
     accent: 0xfbbf24,
     accentHex: '#fbbf24',
     domainId: 'webDevelopment',
@@ -103,17 +103,22 @@ export class LabRoomScene extends Phaser.Scene {
     const left = (width - roomW) / 2;
     const top = (height - roomH) / 2 + 12;
 
-    // Room floor & walls
-    this.add.rectangle(width / 2, top + roomH / 2, roomW, roomH, theme.floor).setStrokeStyle(4, theme.accent);
-    this.add.rectangle(width / 2, top + 52, roomW, 104, theme.wall).setStrokeStyle(2, 0x0f172a);
+    // Room floor & warm red-brick walls with crisp pixel outline (Ref 2)
+    this.add.rectangle(width / 2, top + roomH / 2, roomW + 16, roomH + 16, 0x2b1b16);
+    this.add.rectangle(width / 2, top + roomH / 2, roomW, roomH, theme.floor).setStrokeStyle(5, 0x3c261d);
+    this.add.rectangle(width / 2, top + 52, roomW, 104, theme.wall).setStrokeStyle(4, 0x2b1b16);
 
-    // Subtle tile grid
+    // Subtle tile/brick grid lines
     const g = this.add.graphics();
-    g.lineStyle(1, 0xffffff, 0.05);
+    g.lineStyle(2, 0x2b1b16, 0.16);
     for (let x = left; x <= left + roomW; x += 48) {
       g.lineBetween(x, top + 104, x, top + roomH);
     }
     for (let y = top + 104; y <= top + roomH; y += 48) {
+      g.lineBetween(left, y, left + roomW, y);
+    }
+    g.lineStyle(2, 0x2b1b16, 0.25);
+    for (let y = top + 16; y < top + 104; y += 16) {
       g.lineBetween(left, y, left + roomW, y);
     }
 
@@ -186,17 +191,23 @@ export class LabRoomScene extends Phaser.Scene {
       });
     });
 
-    // Exit door rug
+    // Swirling glowing EXIT portal (Ref 3)
     this.exitZone = { x: width / 2, y: top + roomH - 22 };
-    this.add.rectangle(this.exitZone.x, this.exitZone.y, 130, 28, theme.accent, 0.9);
+    const exitFrame = this.add.rectangle(this.exitZone.x, this.exitZone.y, 138, 34, 0x7c5338).setStrokeStyle(3, 0x2b1b16);
+    exitFrame.setDepth(2);
+    const swirl = this.add.rectangle(this.exitZone.x, this.exitZone.y, 118, 22, 0x38bdf8, 0.85).setDepth(3);
+    this.tweens.add({ targets: swirl, alpha: 0.55, duration: 650, yoyo: true, repeat: -1 });
     this.add
-      .text(this.exitZone.x, this.exitZone.y, 'EXIT CAMPUS [E]', {
+      .text(this.exitZone.x, this.exitZone.y, 'EXIT [E]', {
         fontFamily: 'monospace',
-        fontSize: '11px',
-        color: '#0b1020',
-        fontStyle: 'bold'
+        fontSize: '12px',
+        color: '#f8fafc',
+        fontStyle: 'bold',
+        stroke: '#1e293b',
+        strokeThickness: 3
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5)
+      .setDepth(4);
 
     // Reusable Player controller
     this.playerController = new Player(this, {
