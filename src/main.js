@@ -162,63 +162,7 @@ function bootstrap() {
     gameManager.togglePause();
   });
 
-  // Compact dev switcher bar (Prologue -> Character Creation -> Unified Campus -> National L2)
-  const bar = document.createElement('div');
-  bar.className = 'foundation-bar';
-  bar.innerHTML = `
-    <span class="foundation-tag">JUDGE SKIP</span>
-    <button type="button" class="ui-btn ui-btn-sm" data-cmd="prologue">Prologue (3D)</button>
-    <button type="button" class="ui-btn ui-btn-sm" data-cmd="create">Character</button>
-    <button type="button" class="ui-btn ui-btn-sm ui-btn-primary" data-cmd="campus">Campus</button>
-    <button type="button" class="ui-btn ui-btn-sm" data-cmd="level2">National (L2)</button>
-    <button type="button" class="ui-btn ui-btn-sm" data-cmd="save">Save</button>
-  `;
-
-  const syncActiveBtn = (sceneKey) => {
-    bar.querySelectorAll('button[data-cmd]').forEach((b) => b.classList.remove('is-active'));
-    const map = {
-      prologue: 'prologue',
-      'level0-create': 'create',
-      'level0-campus': 'campus',
-      'level0-interior': 'campus',
-      'level1-campus': 'campus',
-      'level1-competition': 'campus',
-      'level2-hub': 'level2',
-      'finale-aura-farmer': 'level2'
-    };
-    const activeCmd = map[sceneKey];
-    if (activeCmd) {
-      bar.querySelector(`button[data-cmd="${activeCmd}"]`)?.classList.add('is-active');
-    }
-  };
-
-  bar.addEventListener('click', (event) => {
-    const btn = event.target.closest('button[data-cmd]');
-    if (!btn) return;
-    gameManager.audio.playUiClick();
-    const cmd = btn.dataset.cmd;
-
-    if (cmd === 'prologue') {
-      gameManager.scenes.goTo('prologue');
-    } else if (cmd === 'create') {
-      gameManager.scenes.goTo('level0-create');
-    } else if (cmd === 'campus') {
-      gameManager.scenes.goTo('level1-campus');
-    } else if (cmd === 'level2') {
-      gameManager.scenes.goTo('level2-hub');
-    } else if (cmd === 'save') {
-      const res = gameManager.saveGame();
-      notifications.show(
-        res.ok ? 'Saved player state to LocalStorage.' : `Save failed: ${res.error}`,
-        { type: res.ok ? 'success' : 'error', title: 'SaveSystem' }
-      );
-    }
-  });
-
-  uiRoot.appendChild(bar);
-
   gameManager.events.on('scene:changed', ({ sceneKey }) => {
-    syncActiveBtn(sceneKey);
     const inPrologue = sceneKey === 'prologue';
     const inCreate = sceneKey === 'level0-create';
     const inPlayableCampus =
